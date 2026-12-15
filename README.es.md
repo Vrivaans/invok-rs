@@ -234,7 +234,21 @@ Todas las variables disponibles están declaradas en [`.env.example`](.env.examp
 
 ## 7. Despliegue con Docker / VPS y observabilidad
 
-### Imagen multi-stage
+### Docker Compose (arranque en 1 comando)
+
+Levantá **Invok + PostgreSQL 16** en local con un solo comando:
+
+```bash
+docker compose up --build -d
+```
+
+- UI web y endpoint MCP: `http://localhost:8080` (`admin` / `admin1234` por defecto en modo `local`).
+- Si querés conectar servicios que corren en tu máquina host (por ejemplo **Odoo** en `8069` o **Postiz** en `4007`) desde el contenedor, usá `http://host.docker.internal:<puerto>` como `baseUrl` del provider (`host.docker.internal` queda mapeado automáticamente mediante `extra_hosts`).
+- Para detenerlo: `docker compose down` (agregá `-v` para borrar el volumen `invok_pgdata`).
+
+> En producción (`INVOK_ENV=prod`), definí una `INVOK_ENCRYPTION_KEY` fuerte, configurá `INVOK_BASE_URL` e `INVOK_SSRF_ALLOW_PRIVATE_NETWORKS=false`, y desactivá `INVOK_LOCAL_BOOTSTRAP_ENABLED`.
+
+### Imagen multi-stage (manual)
 
 El [`Dockerfile`](Dockerfile) compila el binario `--release` en `rust:1.93-slim-bookworm` y corre como usuario sin privilegios sobre `gcr.io/distroless/cc-debian12:nonroot`:
 

@@ -1,5 +1,7 @@
 target/
 frontend/
+docs/
+docker-compose.yml
 .env
 .git/
 *.log

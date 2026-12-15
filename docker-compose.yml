@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-invok}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-invok}
+      POSTGRES_DB: ${POSTGRES_DB:-invok}
+    volumes:
+      - invok_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-invok} -d ${POSTGRES_DB:-invok}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  invok:
+    build: .
+    image: invok-rs:latest
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "${INVOK_PORT:-8080}:8080"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      INVOK_ENV: ${INVOK_ENV:-local}
+      INVOK_HOST: 0.0.0.0
+      INVOK_PORT: 8080
+      INVOK_BASE_URL: ${INVOK_BASE_URL:-http://localhost:8080}
+      INVOK_LOG_FORMAT: ${INVOK_LOG_FORMAT:-pretty}
+      RUST_LOG: ${RUST_LOG:-invok_rs=info,tower_http=info}
+      DATABASE_URL: postgres://${POSTGRES_USER:-invok}:${POSTGRES_PASSWORD:-invok}@postgres:5432/${POSTGRES_DB:-invok}
+      INVOK_ENCRYPTION_KEY: ${INVOK_ENCRYPTION_KEY:-invok-local-dev-key-change-in-prod}
+      INVOK_SSRF_ALLOW_PRIVATE_NETWORKS: ${INVOK_SSRF_ALLOW_PRIVATE_NETWORKS:-true}
+      INVOK_LOCAL_BOOTSTRAP_ENABLED: ${INVOK_LOCAL_BOOTSTRAP_ENABLED:-true}
+      INVOK_LOCAL_BOOTSTRAP_USERNAME: ${INVOK_LOCAL_BOOTSTRAP_USERNAME:-admin}
+      INVOK_LOCAL_BOOTSTRAP_PASSWORD: ${INVOK_LOCAL_BOOTSTRAP_PASSWORD:-admin1234}
+      INVOK_LOCAL_BOOTSTRAP_EMAIL: ${INVOK_LOCAL_BOOTSTRAP_EMAIL:-admin@invok.local}
+      INVOK_QUOTA_FREE_MAX_PROVIDERS: ${INVOK_QUOTA_FREE_MAX_PROVIDERS:-0}
+      INVOK_QUOTA_FREE_MAX_TOOLS: ${INVOK_QUOTA_FREE_MAX_TOOLS:-0}
+      INVOK_QUOTA_FREE_MAX_MONTHLY_EXECUTIONS: ${INVOK_QUOTA_FREE_MAX_MONTHLY_EXECUTIONS:-0}
+      INVOK_MEMORY_TOOLS_ENABLED: ${INVOK_MEMORY_TOOLS_ENABLED:-false}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM: ${RESEND_FROM:-Invok <onboarding@resend.dev>}
+
+volumes:
+  invok_pgdata:

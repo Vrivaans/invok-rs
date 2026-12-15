@@ -237,7 +237,21 @@ Before deploying to production:
 
 ## 7. Docker / VPS Deployment & Observability
 
-### Multi-Stage Docker Build
+### Docker Compose (1-Command Quick Start)
+
+Start **Invok + PostgreSQL 16** locally with one command:
+
+```bash
+docker compose up --build -d
+```
+
+- Web UI & MCP endpoint: `http://localhost:8080` (`admin` / `admin1234` in default `local` mode).
+- To reach services running directly on your host machine (such as local **Odoo** on `8069` or **Postiz** on `4007`) from inside the container, use `http://host.docker.internal:<port>` as the provider `baseUrl` (`host.docker.internal` is mapped automatically via `extra_hosts`).
+- Stop services: `docker compose down` (add `-v` to wipe the `invok_pgdata` volume).
+
+> For `INVOK_ENV=prod`, provide a strong `INVOK_ENCRYPTION_KEY`, set `INVOK_BASE_URL` and `INVOK_SSRF_ALLOW_PRIVATE_NETWORKS=false`, and disable `INVOK_LOCAL_BOOTSTRAP_ENABLED`.
+
+### Multi-Stage Docker Build (Manual)
 
 [`Dockerfile`](Dockerfile) builds the release binary with `rust:1.93-slim-bookworm` and runs as non-root in `gcr.io/distroless/cc-debian12:nonroot`:
 
