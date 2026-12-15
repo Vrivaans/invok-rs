@@ -1,0 +1,93 @@
+<div class="setup-container">
+    <div class="setup-loading setup-card" *ngIf="phase === 'loading'">
+        <p class="text-center">{{ 'AUTH.SETUP_LOADING' | translate }}</p>
+    </div>
+
+    <div class="setup-card" *ngIf="phase === 'form'">
+        <div class="header">
+            <img src="assets/icon.png" alt="Invok" class="logo" *ngIf="false"> <!-- Placeholder if needed -->
+            <h2>{{ 'AUTH.SETUP_TITLE' | translate }}</h2>
+            <p>{{ 'AUTH.SETUP_SUBTITLE' | translate }}</p>
+        </div>
+
+        <div class="error-box" *ngIf="error">
+            {{ error }}
+        </div>
+
+        <form (ngSubmit)="onSubmit()">
+            <div class="form-group">
+                <label>{{ 'AUTH.ADMIN_USERNAME' | translate }}</label>
+                <input type="text" [(ngModel)]="username" name="username" placeholder="admin" required>
+            </div>
+
+            <div class="form-group">
+                <label>{{ 'AUTH.EMAIL' | translate }}</label>
+                <input type="email" [(ngModel)]="email" name="email" placeholder="admin@empresa.com" required>
+            </div>
+
+            <div class="form-group">
+                <label>{{ 'AUTH.ADMIN_PASSWORD' | translate }}</label>
+                <div class="password-input-group">
+                    <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="password" name="password" [placeholder]="'AUTH.PASSWORD_MIN' | translate" required>
+                    <button type="button" class="btn-toggle-password" (click)="showPassword = !showPassword" tabindex="-1">
+                        <svg *ngIf="!showPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg *ngIf="showPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>{{ 'AUTH.CONFIRM_PASSWORD' | translate }}</label>
+                <div class="password-input-group">
+                    <input [type]="showConfirmPassword ? 'text' : 'password'" [(ngModel)]="confirmPassword" name="confirmPassword" required>
+                    <button type="button" class="btn-toggle-password" (click)="showConfirmPassword = !showConfirmPassword" tabindex="-1">
+                        <svg *ngIf="!showConfirmPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        <svg *ngIf="showConfirmPassword" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+                    </button>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-primary" [disabled]="loading || quickTestLoading">
+                {{ (loading ? 'AUTH.CONFIGURING' : 'AUTH.COMPLETE_SETUP') | translate }}
+            </button>
+        </form>
+
+        <div class="quick-test-box">
+            <div class="auth-divider"><span>{{ 'AUTH.OR_SANDBOX' | translate }}</span></div>
+            <button type="button" class="btn-sandbox" (click)="startQuickTest()" [disabled]="loading || quickTestLoading">
+                {{ (quickTestLoading ? 'AUTH.QUICK_TEST_LOADING' : 'AUTH.QUICK_TEST_BTN') | translate }}
+            </button>
+            <p class="quick-test-hint">{{ 'AUTH.QUICK_TEST_HINT' | translate }}</p>
+        </div>
+
+        <div class="actions mt-3 text-center auth-form-actions">
+            <a routerLink="/auth/login" class="link">{{ 'AUTH.ALREADY_ACCOUNT' | translate }}</a>
+        </div>
+    </div>
+
+    <div class="token-card" *ngIf="phase === 'token' && bridgeToken">
+        <div class="header success">
+            <h2>{{ 'AUTH.REG_COMPLETE' | translate }}</h2>
+            <p>{{ 'AUTH.REG_SUBTITLE' | translate }}</p>
+        </div>
+
+        <div class="warning-box">
+            <strong>⚠️ Info:</strong> {{ serverMessage }}
+        </div>
+
+        <div class="token-display">
+            <label>{{ 'AUTH.BRIDGE_TOKEN_TITLE' | translate }}</label>
+            <div class="token-input-group">
+                <input type="text" readonly [value]="bridgeToken">
+                <button type="button" class="btn-copy" (click)="copyToken()">
+                    {{ (copied ? 'AUTH.COPIED' : 'AUTH.COPY') | translate }}
+                </button>
+            </div>
+            <small>{{ 'AUTH.BRIDGE_TOKEN_HELPER' | translate }}</small>
+        </div>
+
+        <button type="button" class="btn-primary mt-4" (click)="finishSetup()">
+            {{ 'AUTH.GO_DASHBOARD' | translate }}
+        </button>
+    </div>
+</div>

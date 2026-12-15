@@ -1,0 +1,71 @@
+{
+  "serverName": "Invok Bridge Sample",
+  "version": "1.0.0",
+  "providers": [
+    {
+      "id": 1,
+      "name": "HTTPBin Demo",
+      "code": "httpbin",
+      "baseUrl": "https://httpbin.org",
+      "authenticationType": "NONE",
+      "apiKeyLocation": null,
+      "apiKeyName": null,
+      "apiKeyValue": null,
+      "secondaryApiKeyName": null,
+      "secondaryApiKeyValue": null,
+      "secondaryApiKeyLocation": null,
+      "isDynamicAuth": false,
+      "dynamicAuthUrl": null,
+      "dynamicAuthMethod": null,
+      "dynamicAuthPayloadType": null,
+      "dynamicAuthPayloadLocation": null,
+      "dynamicAuthPayload": null,
+      "dynamicAuthTokenExtractionPath": null,
+      "dynamicAuthInvalidationKeywords": null,
+      "customHeaders": null,
+      "tools": [
+        {
+          "name": "Echo GET",
+          "code": "httpbin-get",
+          "description": "Performs a GET request against httpbin.org/get echoing the query parameters.",
+          "endpointPath": "/get",
+          "bodyPayloadTemplate": null,
+          "httpMethod": "GET",
+          "parameters": [
+            {
+              "name": "q",
+              "type": "STRING",
+              "description": "Free-form query value echoed back by httpbin.",
+              "required": false,
+              "defaultValue": "hello"
+            }
+          ]
+        },
+        {
+          "name": "Echo POST",
+          "code": "httpbin-post",
+          "description": "Performs a POST request against httpbin.org/post with a templated JSON body.",
+          "endpointPath": "/post",
+          "bodyPayloadTemplate": "{\"message\": \"{{message}}\", \"limit\": {{limit}}}",
+          "httpMethod": "POST",
+          "parameters": [
+            {
+              "name": "message",
+              "type": "STRING",
+              "description": "Message to send in the JSON body.",
+              "required": true,
+              "defaultValue": null
+            },
+            {
+              "name": "limit",
+              "type": "NUMBER",
+              "description": "Numeric limit included in the body.",
+              "required": false,
+              "defaultValue": "10"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

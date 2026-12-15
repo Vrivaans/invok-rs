@@ -1,0 +1,267 @@
+<div class="content-header">
+    <div class="header-left">
+        <h1>{{ 'TOKEN_MANAGEMENT.TITLE' | translate }}</h1>
+        <p class="subtitle">{{ 'TOKEN_MANAGEMENT.SUBTITLE' | translate }}</p>
+    </div>
+    <div class="header-right header-actions">
+        <button type="button" class="btn btn-primary" (click)="openCreateModal()">
+            <i class="fas fa-plus"></i> {{ 'TOKEN_MANAGEMENT.CREATE_BUTTON' | translate }}
+        </button>
+        <button type="button" class="btn btn-secondary" (click)="logout()">
+            <i class="fas fa-sign-out-alt"></i> {{ 'TOKEN_MANAGEMENT.LOGOUT' | translate }}
+        </button>
+    </div>
+</div>
+
+<div class="management-container mt-4">
+
+    <div class="error-box" *ngIf="error" aria-live="polite">
+        {{ error }}
+    </div>
+
+    <!-- One-time revealed secret banner -->
+    <div class="new-token-box mb-4" *ngIf="revealedToken">
+        <div class="header success token-banner-header">
+            <h4>{{ 'TOKEN_MANAGEMENT.REVEALED.TITLE' | translate:{ name: revealedTokenName } }}</h4>
+            <button class="btn btn-secondary btn-sm" (click)="dismissRevealedToken()">{{ 'TOKEN_MANAGEMENT.REVEALED.CLOSE' | translate }}</button>
+        </div>
+
+        <div class="warning-box">
+            <strong>{{ 'TOKEN_MANAGEMENT.REVEALED.IMPORTANT' | translate }}</strong> {{ warning }}
+        </div>
+
+        <div class="token-display">
+            <label for="new-invok-token">X-Invok-Token (MCP PAT)</label>
+            <div class="token-input-group">
+                <input id="new-invok-token" type="text" readonly [value]="revealedToken" [title]="'TOKEN_MANAGEMENT.REVEALED.INPUT_TITLE' | translate">
+                <button class="btn btn-primary" (click)="copyToken()">
+                    {{ (copied ? 'TOKEN_MANAGEMENT.REVEALED.COPIED' : 'TOKEN_MANAGEMENT.REVEALED.COPY') | translate }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Regenerate Confirmation -->
+    <div class="confirm-box mb-4" *ngIf="confirmRegenerateToken">
+        <h4>{{ 'TOKEN_MANAGEMENT.CONFIRM_REGENERATE.TITLE' | translate:{ name: confirmRegenerateToken.name } }}</h4>
+        <p>{{ 'TOKEN_MANAGEMENT.CONFIRM_REGENERATE.BODY' | translate }}</p>
+        <div class="confirm-actions">
+            <button class="btn btn-secondary" (click)="cancelRegenerate()">{{ 'TOKEN_MANAGEMENT.CANCEL' | translate }}</button>
+            <button class="btn btn-danger ml-2" (click)="doRegenerate()">{{ 'TOKEN_MANAGEMENT.CONFIRM_REGENERATE.YES' | translate }}</button>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation -->
+    <div class="confirm-box mb-4" *ngIf="confirmDeleteToken">
+        <h4>{{ 'TOKEN_MANAGEMENT.CONFIRM_DELETE.TITLE' | translate:{ name: confirmDeleteToken.name } }}</h4>
+        <p>{{ 'TOKEN_MANAGEMENT.CONFIRM_DELETE.BODY' | translate }}</p>
+        <div class="confirm-actions">
+            <button class="btn btn-secondary" (click)="cancelDelete()">{{ 'TOKEN_MANAGEMENT.CANCEL' | translate }}</button>
+            <button class="btn btn-danger ml-2" (click)="doDelete()">{{ 'TOKEN_MANAGEMENT.CONFIRM_DELETE.YES' | translate }}</button>
+        </div>
+    </div>
+
+    <div class="card" *ngIf="!loading">
+        <div class="card-body">
+            <div class="empty-state" *ngIf="tokens.length === 0">
+                <p>{{ 'TOKEN_MANAGEMENT.EMPTY' | translate }}</p>
+                <button class="btn btn-primary" (click)="openCreateModal()">{{ 'TOKEN_MANAGEMENT.CREATE_BUTTON' | translate }}</button>
+            </div>
+
+            <div class="tokens-list" *ngIf="tokens.length > 0">
+                <div class="token-row" *ngFor="let token of tokens">
+                    <div class="token-info">
+                        <div class="token-title-row">
+                            <strong class="token-name">{{ token.name }}</strong>
+                            <span class="badge" [class.success]="token.admin" [class.scope-badge]="!token.admin">
+                                {{ (token.admin ? 'TOKEN_MANAGEMENT.BADGES.ADMIN' : (token.readOnly ? 'TOKEN_MANAGEMENT.BADGES.READ_ONLY' : 'TOKEN_MANAGEMENT.BADGES.RESTRICTED')) | translate }}
+                            </span>
+                            <span class="badge scope-tools" *ngIf="!token.admin && token.allowedToolCodes.length > 0">
+                                {{ 'TOKEN_MANAGEMENT.BADGES.TOOLS_COUNT' | translate:{ count: token.allowedToolCodes.length } }}
+                            </span>
+                            <span class="badge danger" *ngIf="token.expired">
+                                {{ 'TOKEN_MANAGEMENT.BADGES.EXPIRED' | translate }}
+                            </span>
+                            <span class="badge warning-badge" *ngIf="isExpiringSoon(token)">
+                                {{ 'TOKEN_MANAGEMENT.BADGES.EXPIRING_SOON' | translate }}
+                            </span>
+                        </div>
+                        <p class="token-desc" *ngIf="token.description">{{ token.description }}</p>
+                        <div class="token-meta">
+                            <span>{{ 'TOKEN_MANAGEMENT.META.FINGERPRINT' | translate }}: <code class="fingerprint">{{ token.maskedToken }}</code></span>
+                            <span>{{ 'TOKEN_MANAGEMENT.META.CREATED' | translate }}: {{ token.createdAt | date:'short' }}</span>
+                            <span>{{ 'TOKEN_MANAGEMENT.META.LAST_USED' | translate }}: {{ token.lastUsedAt ? (token.lastUsedAt | date:'short') : ('TOKEN_MANAGEMENT.META.NEVER' | translate) }}</span>
+                            <span>{{ 'TOKEN_MANAGEMENT.META.EXPIRES' | translate }}: {{ token.expiresAt ? (token.expiresAt | date:'short') : ('TOKEN_MANAGEMENT.META.NEVER' | translate) }}</span>
+                        </div>
+                    </div>
+
+                    <div class="token-actions">
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="openEditModal(token)">{{ 'TOKEN_MANAGEMENT.ACTIONS.EDIT' | translate }}</button>
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="askRegenerate(token)">{{ 'TOKEN_MANAGEMENT.ACTIONS.REGENERATE' | translate }}</button>
+                        <button type="button" class="btn btn-danger btn-sm" (click)="askDelete(token)">{{ 'TOKEN_MANAGEMENT.ACTIONS.DELETE' | translate }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+        <i class="fas fa-spinner fa-spin"></i> {{ 'TOKEN_MANAGEMENT.LOADING' | translate }}
+    </div>
+
+    <!-- Security Policy: Admin-only LLM recipe import (invok_import_recipe) -->
+    <div class="card security-card mt-4" *ngIf="!llmImportLoading">
+        <div class="card-body">
+            <div class="llm-import-header">
+                <div>
+                    <div class="llm-import-title-row">
+                        <h3>{{ 'TOKEN_MANAGEMENT.LLM_IMPORT.TITLE' | translate }}</h3>
+                        <span class="badge" [class.success]="!allowLlmImport" [class.danger]="allowLlmImport">
+                            {{ (allowLlmImport ? 'TOKEN_MANAGEMENT.LLM_IMPORT.STATUS_ENABLED' : 'TOKEN_MANAGEMENT.LLM_IMPORT.STATUS_DISABLED') | translate }}
+                        </span>
+                    </div>
+                    <p class="llm-import-desc">{{ 'TOKEN_MANAGEMENT.LLM_IMPORT.DESC' | translate }}</p>
+                    <p class="muted-hint mt-2">{{ 'TOKEN_MANAGEMENT.LLM_IMPORT.ADMIN_ONLY_NOTE' | translate }}</p>
+                </div>
+
+                <div class="llm-import-actions">
+                    <button type="button"
+                            class="btn btn-secondary"
+                            *ngIf="!allowLlmImport && !showLlmImportConfirm"
+                            [disabled]="llmImportSaving"
+                            (click)="requestEnableLlmImport()">
+                        {{ 'TOKEN_MANAGEMENT.LLM_IMPORT.ENABLE_BUTTON' | translate }}
+                    </button>
+                    <button type="button"
+                            class="btn btn-primary"
+                            *ngIf="allowLlmImport"
+                            [disabled]="llmImportSaving"
+                            (click)="disableLlmImport()">
+                        {{ (llmImportSaving ? 'TOKEN_MANAGEMENT.MODAL.SAVING' : 'TOKEN_MANAGEMENT.LLM_IMPORT.DISABLE_BUTTON') | translate }}
+                    </button>
+                </div>
+            </div>
+
+            <div class="confirm-box llm-import-confirm-box mt-3" *ngIf="showLlmImportConfirm && !allowLlmImport" role="alertdialog" aria-labelledby="llm-import-warning-title">
+                <h4 id="llm-import-warning-title">{{ 'TOKEN_MANAGEMENT.LLM_IMPORT.WARNING_TITLE' | translate }}</h4>
+                <p>{{ 'TOKEN_MANAGEMENT.LLM_IMPORT.WARNING_BODY' | translate }}</p>
+
+                <label class="checkbox-label risk-checkbox-row">
+                    <input type="checkbox" name="llmImportRiskAccepted" [(ngModel)]="llmImportRiskAccepted">
+                    <span>{{ 'TOKEN_MANAGEMENT.LLM_IMPORT.RISK_CHECKBOX' | translate }}</span>
+                </label>
+
+                <div class="confirm-actions mt-3">
+                    <button type="button" class="btn btn-secondary" [disabled]="llmImportSaving" (click)="cancelLlmImportConfirm()">
+                        {{ 'TOKEN_MANAGEMENT.CANCEL' | translate }}
+                    </button>
+                    <button type="button" class="btn btn-danger ml-2" [disabled]="!llmImportRiskAccepted || llmImportSaving" (click)="confirmEnableLlmImport()">
+                        {{ (llmImportSaving ? 'TOKEN_MANAGEMENT.MODAL.SAVING' : 'TOKEN_MANAGEMENT.LLM_IMPORT.CONFIRM_ENABLE') | translate }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create / Edit Modal -->
+<div class="modal-backdrop" *ngIf="showModal" (click)="closeModal()">
+    <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+            <h3 id="token-modal-title">{{ (editingTokenId === null ? 'TOKEN_MANAGEMENT.MODAL.CREATE_TITLE' : 'TOKEN_MANAGEMENT.MODAL.EDIT_TITLE') | translate }}</h3>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="closeModal()">✕</button>
+        </div>
+
+        <form (ngSubmit)="saveToken()" novalidate aria-labelledby="token-modal-title" class="modal-form">
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="token-name">{{ 'TOKEN_MANAGEMENT.MODAL.NAME_LABEL' | translate }}</label>
+                    <input id="token-name" name="name" type="text" [(ngModel)]="formName" [placeholder]="'TOKEN_MANAGEMENT.MODAL.NAME_PLACEHOLDER' | translate" maxlength="120" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="token-desc">{{ 'TOKEN_MANAGEMENT.MODAL.DESC_LABEL' | translate }}</label>
+                    <textarea id="token-desc" name="description" rows="2" [(ngModel)]="formDescription" [placeholder]="'TOKEN_MANAGEMENT.MODAL.DESC_PLACEHOLDER' | translate"></textarea>
+                </div>
+
+                <fieldset class="expiration-fieldset">
+                    <legend>{{ 'TOKEN_MANAGEMENT.MODAL.EXPIRATION_LEGEND' | translate }}</legend>
+                    <div class="expiration-options">
+                        <label class="radio-pill" for="exp-never">
+                            <input id="exp-never" type="radio" name="expirationMode" value="never" [(ngModel)]="formExpirationMode" (change)="expirationError = ''">
+                            <span>{{ 'TOKEN_MANAGEMENT.MODAL.EXP_NEVER' | translate }}</span>
+                        </label>
+                        <label class="radio-pill" for="exp-30d">
+                            <input id="exp-30d" type="radio" name="expirationMode" value="30d" [(ngModel)]="formExpirationMode" (change)="expirationError = ''">
+                            <span>{{ 'TOKEN_MANAGEMENT.MODAL.EXP_30D' | translate }}</span>
+                        </label>
+                        <label class="radio-pill" for="exp-90d">
+                            <input id="exp-90d" type="radio" name="expirationMode" value="90d" [(ngModel)]="formExpirationMode" (change)="expirationError = ''">
+                            <span>{{ 'TOKEN_MANAGEMENT.MODAL.EXP_90D' | translate }}</span>
+                        </label>
+                        <label class="radio-pill" for="exp-365d">
+                            <input id="exp-365d" type="radio" name="expirationMode" value="365d" [(ngModel)]="formExpirationMode" (change)="expirationError = ''">
+                            <span>{{ 'TOKEN_MANAGEMENT.MODAL.EXP_1Y' | translate }}</span>
+                        </label>
+                        <label class="radio-pill" for="exp-custom">
+                            <input id="exp-custom" type="radio" name="expirationMode" value="custom" [(ngModel)]="formExpirationMode" (change)="expirationError = ''">
+                            <span>{{ 'TOKEN_MANAGEMENT.MODAL.EXP_CUSTOM' | translate }}</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group mt-2" *ngIf="formExpirationMode === 'custom'">
+                        <label for="token-expires-at">{{ 'TOKEN_MANAGEMENT.MODAL.EXP_DATETIME_LABEL' | translate }}</label>
+                        <input id="token-expires-at"
+                               name="customExpiresAt"
+                               type="datetime-local"
+                               [min]="minExpirationInput"
+                               [(ngModel)]="formCustomExpiresAt"
+                               (input)="expirationError = ''"
+                               [attr.aria-invalid]="expirationError ? 'true' : null"
+                               aria-describedby="token-expires-help">
+                        <p id="token-expires-help" class="muted-hint">{{ 'TOKEN_MANAGEMENT.MODAL.EXP_HELP' | translate }}</p>
+                        <p class="field-error" *ngIf="expirationError" role="alert">{{ expirationError }}</p>
+                    </div>
+                </fieldset>
+
+                <div class="form-group checkbox-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="admin" [(ngModel)]="formAdmin">
+                        <span><strong>{{ 'TOKEN_MANAGEMENT.MODAL.ADMIN_LABEL' | translate }}</strong> {{ 'TOKEN_MANAGEMENT.MODAL.ADMIN_DESC' | translate }} (<code>invok_*</code>).</span>
+                    </label>
+                </div>
+
+                <div class="restricted-section" *ngIf="!formAdmin">
+                    <div class="form-group checkbox-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" name="readOnly" [(ngModel)]="formReadOnly">
+                            <span><strong>{{ 'TOKEN_MANAGEMENT.MODAL.READONLY_LABEL' | translate }}</strong> {{ 'TOKEN_MANAGEMENT.MODAL.READONLY_DESC' | translate }}</span>
+                        </label>
+                    </div>
+
+                    <div class="form-group">
+                        <label>{{ 'TOKEN_MANAGEMENT.MODAL.ALLOWED_TOOLS_LABEL' | translate }}</label>
+                        <div class="tools-checklist" *ngIf="availableTools.length > 0">
+                            <label class="tool-check-item" *ngFor="let tool of availableTools">
+                                <input type="checkbox"
+                                       [checked]="formAllowedToolCodes.has(tool.code)"
+                                       (change)="toggleToolSelection(tool.code, $any($event.target).checked)">
+                                <span class="tool-method">{{ tool.httpMethod }}</span>
+                                <span class="tool-name">{{ tool.name || tool.code }}</span>
+                                <code class="tool-code">{{ tool.code }}</code>
+                            </label>
+                        </div>
+                        <p class="muted-hint" *ngIf="availableTools.length === 0">{{ 'TOKEN_MANAGEMENT.MODAL.NO_TOOLS' | translate }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" (click)="closeModal()" [disabled]="saving">{{ 'TOKEN_MANAGEMENT.CANCEL' | translate }}</button>
+                <button type="submit" class="btn btn-primary" [disabled]="saving">
+                    {{ (saving ? 'TOKEN_MANAGEMENT.MODAL.SAVING' : (editingTokenId === null ? 'TOKEN_MANAGEMENT.MODAL.SUBMIT_CREATE' : 'TOKEN_MANAGEMENT.MODAL.SUBMIT_SAVE')) | translate }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,555 @@
+<div class="home-page container">
+  <header class="home-header">
+    <span class="home-label">{{ 'HOME.PAGE_LABEL' | translate }}</span>
+    <h1 class="home-brand"><span class="brand-accent">Inv</span>ok</h1>
+    <p class="home-tagline">{{ 'HOME.TITLE' | translate }}</p>
+    <div class="home-actions" style="display: flex; gap: 10px; justify-content: center; align-items: center;">
+      <button type="button" class="btn primary home-export-btn" (click)="refreshCache()" [disabled]="isSubmittingRefresh">
+        <span class="home-export-icon" aria-hidden="true">🔄</span> {{ 'TOOLS.REFRESH_CACHE_BTN' | translate }}
+      </button>
+      <button type="button" class="btn primary home-export-btn" (click)="openExportModal()">
+        <span class="home-export-icon" aria-hidden="true">☁️</span> {{ 'HOME.EXPORT_BUTTON' | translate }}
+        <span class="sandbox-lock-pill" *ngIf="isTestAccount">🔒</span>
+      </button>
+    </div>
+
+    <!-- Sandbox / Quota Status Banner -->
+    <section class="sandbox-banner" *ngIf="isTestAccount" aria-label="48h Sandbox status">
+      <div class="sandbox-banner__top">
+        <div class="sandbox-banner__badges">
+          <span class="sandbox-pill">48h SANDBOX</span>
+          <span class="sandbox-meta">⏳ {{ 'HOME.SANDBOX.EXPIRES_IN' | translate: { time: sandboxRemainingLabel } }}</span>
+          <span class="sandbox-meta">⚡ {{ 'HOME.SANDBOX.EXECUTIONS' | translate: { used: authStatus?.executionsUsed ?? 0, limit: authStatus?.executionsLimit ?? 50 } }}</span>
+          <span class="sandbox-meta">📦 {{ 'HOME.SANDBOX.LIMITS' | translate: { providers: authStatus?.maxProviders ?? 2, tools: authStatus?.maxTools ?? 5 } }}</span>
+        </div>
+        <a routerLink="/auth/register" class="btn primary sandbox-cta-btn">
+          {{ 'HOME.SANDBOX.CONTACT_CTA' | translate }} →
+        </a>
+      </div>
+      <p class="sandbox-banner__notice">
+        🔒 {{ 'HOME.SANDBOX.EXPORTS_DISABLED_NOTICE' | translate }}
+        <a routerLink="/auth/register" class="sandbox-inline-link">{{ 'HOME.SANDBOX.CONTACT_LINK' | translate }}</a>
+      </p>
+      <div class="sandbox-mcp-box" *ngIf="sandboxBridgeToken">
+        <div class="sandbox-mcp-box__head">
+          <strong>{{ 'HOME.SANDBOX.TOKEN_READY_TITLE' | translate }}</strong>
+          <div class="sandbox-mcp-box__actions">
+            <button type="button" class="btn secondary btn-xs" (click)="copySandboxValue('token')">
+              {{ (sandboxTokenCopied ? 'AUTH.COPIED' : 'HOME.SANDBOX.COPY_TOKEN') | translate }}
+            </button>
+            <button type="button" class="btn secondary btn-xs" (click)="copySandboxValue('snippet')">
+              {{ (sandboxSnippetCopied ? 'AUTH.COPIED' : 'HOME.SANDBOX.COPY_MCP_JSON') | translate }}
+            </button>
+          </div>
+        </div>
+        <code class="sandbox-token-code">{{ sandboxBridgeToken }}</code>
+      </div>
+    </section>
+
+    <div *ngIf="refreshSuccessMessage" class="alert success" style="margin-top: 1rem; max-width: 400px; margin-left: auto; margin-right: auto;">
+      {{ refreshSuccessMessage }}
+    </div>
+    <div *ngIf="refreshErrorMessage" class="alert error" style="margin-top: 1rem; max-width: 400px; margin-left: auto; margin-right: auto;">
+      {{ refreshErrorMessage }}
+    </div>
+  </header>
+
+  <main>
+    <div class="grid">
+      <!-- Stored Tools Section -->
+
+      <div class="card">
+        <div class="card-header">
+          <h2>{{ 'HOME.SAVED_TOOLS_TITLE' | translate }}</h2>
+          <div class="home-card-meta">
+            <span class="provider-status-hint">🟢 {{ activeTools.length }} {{ 'HOME.ACTIVE' | translate }} &nbsp; ⚪ {{ storedTools.length - activeTools.length }} {{ 'HOME.INACTIVE' | translate }}</span>
+            <span class="badge secondary">{{ storedTools.length }}</span>
+          </div>
+        </div>
+        <p class="description">{{ 'HOME.DESCRIPTION' | translate }}</p>
+
+        <div class="tool-list">
+          @for (group of groupedStoredTools; track group.providerName) {
+          <details class="provider-group">
+            <summary>
+              <div class="provider-summary-left">
+                <span class="provider-folder-icon" aria-hidden="true">📁</span>
+                {{ group.providerName }}
+              </div>
+              <div class="provider-summary-right">
+                <span class="badge secondary" [class.badge-inactive]="getActiveToolsCount(group) === 0" style="font-size: 0.8rem;">
+                  <ng-container *ngIf="getActiveToolsCount(group) === group.tools.length">
+                    {{ 'HOME.TOOLS_COUNT' | translate: {count: group.tools.length} }}
+                  </ng-container>
+                  <ng-container *ngIf="getActiveToolsCount(group) !== group.tools.length">
+                    {{ getActiveToolsCount(group) }}/{{ group.tools.length }} {{ 'HOME.ACTIVE' | translate | lowercase }}
+                  </ng-container>
+                </span>
+                <label *ngIf="group.providerId !== undefined" class="toggle-slider" (click)="$event.stopPropagation()"
+                  [title]="isGroupActive(group) ? ('HOME.TOGGLE_PROVIDER_DEACTIVATE' | translate) : ('HOME.TOGGLE_PROVIDER_ACTIVATE' | translate)">
+                  <input type="checkbox" [checked]="isGroupActive(group)" [disabled]="isTogglingGroup(group.providerId)"
+                    (change)="toggleGroup(group, $event)" />
+                  <span class="slider"></span>
+                </label>
+                <button *ngIf="group.providerId !== undefined" type="button" class="delete-btn delete-btn-icon"
+                   (click)="deleteProvider(group.providerId, group.providerName, $event)"
+                   [title]="'HOME.DELETE_PROVIDER_TITLE' | translate">🗑️</button>
+              </div>
+            </summary>
+
+            <div class="provider-group-body">
+              @for (tool of group.tools; track tool.id) {
+              <div class="tool-item" [class.tool-disabled]="!tool.enabled"
+                (click)="openEditModal(tool)" title="Editar herramienta">
+                <div class="tool-icon" [class.disabled]="!tool.enabled"
+                  (click)="toggleTool(tool, $event)"
+                  [title]="tool.enabled ? ('HOME.TOGGLE_TOOL_DEACTIVATE' | translate) : ('HOME.TOGGLE_TOOL_ACTIVATE' | translate)">
+                  {{ tool.enabled ? '🟢' : '⚪' }}
+                </div>
+                <div class="tool-content">
+                  <h3>{{ tool.name }}</h3>
+                  <code class="tool-code">{{ tool.code }}</code>
+                  <p>{{ tool.description }}</p>
+                </div>
+                <div class="tool-status home-card-meta">
+                  <button *ngIf="tool.id !== undefined" type="button" class="btn-test-tool"
+                    (click)="openTestModal(tool, $event)"
+                    [title]="'HOME.TEST_MODAL.OPEN_BTN_TITLE' | translate">
+                    ▶ {{ 'HOME.TEST_MODAL.OPEN_BTN' | translate }}
+                  </button>
+                  <label class="toggle-slider" (click)="$event.stopPropagation()"
+                    [title]="tool.enabled ? ('HOME.TOGGLE_TOOL_DEACTIVATE' | translate) : ('HOME.TOGGLE_TOOL_ACTIVATE' | translate)">
+                    <input type="checkbox" [checked]="tool.enabled" [disabled]="isTogglingTool(tool.id)"
+                      (change)="toggleTool(tool, $event)" />
+                    <span class="slider"></span>
+                  </label>
+                  <span class="status-tag" [class.success]="tool.healthy" [class.error]="!tool.healthy">
+                    {{ (tool.healthy ? 'HOME.STATUS_HEALTHY' : 'HOME.STATUS_UNHEALTHY') | translate }}
+                  </span>
+                  <button *ngIf="tool.id !== undefined" type="button" class="delete-btn delete-btn-icon"
+                    (click)="deleteTool(tool.id, tool.name, $event)"
+                    [title]="'HOME.DELETE_TOOL' | translate">🗑️</button>
+                </div>
+              </div>
+              }
+            </div>
+          </details>
+          } @empty {
+          <p class="empty-state">{{ 'HOME.EMPTY_STATE' | translate }}</p>
+          }
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Welcome Onboarding Modal -->
+  @if (showWelcomeModal) {
+  <div class="modal-overlay" (click)="closeWelcomeModal()">
+    <div class="modal-content modal-welcome" (click)="$event.stopPropagation()">
+      <h2 class="modal-welcome-title">Welcome to Invok!</h2>
+      <p class="modal-welcome-text">
+        Has configurado todo correctamente. Ahora podés conectar tu agente MCP y empezar a crear herramientas increíbles.
+      </p>
+      <div class="modal-actions">
+        <button type="button" class="btn primary" (click)="closeWelcomeModal()">
+          ¡Empezar a explorar!
+        </button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (showDeleteModal) {
+  <div class="modal-overlay" (click)="closeDeleteModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h3>{{ 'MODALS.CONFIRM_DELETE' | translate }}</h3>
+      <p>¿Estás seguro de que deseas eliminar la herramienta <strong>{{ toolToDeleteName }}</strong>?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" (click)="closeDeleteModal()">{{ 'MODALS.CANCEL' | translate }}</button>
+        <button type="button" class="btn danger" (click)="confirmDelete()">{{ 'MODALS.DELETE' | translate }}</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Delete Provider Confirmation Modal -->
+  @if (showDeleteProviderModal) {
+  <div class="modal-overlay" (click)="closeDeleteProviderModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <h3>{{ 'MODALS.CONFIRM_DELETE_PROVIDER' | translate }}</h3>
+      <p>¿Estás seguro de que deseas eliminar el proveedor <strong>{{ providerToDeleteName }}</strong> y <strong>todas
+          sus herramientas asociadas</strong>?</p>
+      <div class="modal-actions">
+        <button type="button" class="btn secondary" (click)="closeDeleteProviderModal()">{{ 'MODALS.CANCEL' | translate }}</button>
+        <button type="button" class="btn danger" (click)="confirmDeleteProvider()">{{ 'MODALS.DELETE_ALL' | translate }}</button>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Edit Tool Modal -->
+  @if (showEditModal) {
+  <div class="modal-overlay" (click)="closeEditModal()">
+    <div class="modal-content modal--wide" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">Editar Herramienta</h3>
+      <p class="modal-lead">Modifica los parámetros de configuración de esta herramienta.
+      </p>
+
+      <form class="edit-form" [formGroup]="editForm" (ngSubmit)="saveEditChanges()">
+        <div class="form-group">
+          <label for="edit-name">Nombre <span class="form-required">*</span></label>
+          <input id="edit-name" type="text" formControlName="name" placeholder="Ej. Servicio de clima" />
+          <div *ngIf="editForm.get('name')?.invalid && editForm.get('name')?.touched" class="error-msg">
+            El nombre es requerido.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-code">Código Único (Opcional)</label>
+          <input id="edit-code" type="text" formControlName="code" placeholder="Ej. api-clima" />
+        </div>
+
+        <div class="form-group">
+          <label for="edit-description">Descripción <span class="form-required">*</span></label>
+          <textarea id="edit-description" formControlName="description" rows="3"
+            placeholder="Describe qué hace esta herramienta..."></textarea>
+          <div *ngIf="editForm.get('description')?.invalid && editForm.get('description')?.touched" class="error-msg">
+            La descripción es requerida.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-path">Endpoint Path <span class="form-required">*</span></label>
+          <input id="edit-path" type="text" formControlName="endpointPath" placeholder="Ej. /v1/current.json" />
+          <div *ngIf="editForm.get('endpointPath')?.invalid && editForm.get('endpointPath')?.touched" class="error-msg">
+            El path es requerido.
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="edit-method">Método HTTP <span class="form-required">*</span></label>
+          <select id="edit-method" formControlName="httpMethod">
+            <option value="GET">GET</option>
+            <option value="POST">POST</option>
+            <option value="PUT">PUT</option>
+            <option value="DELETE">DELETE</option>
+            <option value="PATCH">PATCH</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-top: 1rem;"
+          *ngIf="editForm.get('httpMethod')?.value === 'POST' || editForm.get('httpMethod')?.value === 'PUT' || editForm.get('httpMethod')?.value === 'PATCH'">
+          <label for="edit-bodyTemplate">Body Payload Template (Opcional)</label>
+          <textarea id="edit-bodyTemplate" class="code-textarea" formControlName="bodyPayloadTemplate" rows="4"
+            placeholder='Ejemplo: {&#10;  "sourceContext": {&#10;    "source": "{tu_parametro}"&#10;  }&#10;}'></textarea>
+          <small class="field-hint">
+            Usá <code ngNonBindable>{{nombre_del_parametro}}</code> para inyectar dinámicamente el valor suministrado por el LLM
+            en una estructura JSON compleja. Dejalo vacío para enviar los parámetros como un diccionario JSON plano.
+          </small>
+        </div>
+
+        <div class="form-group checkbox-group" style="margin-top: 0.5rem; margin-bottom: 0.5rem;">
+          <input id="edit-enabled" type="checkbox" formControlName="enabled" />
+          <label for="edit-enabled">Habilitar esta herramienta para el agente activo</label>
+        </div>
+
+        <div class="form-group checkbox-group" style="margin-top: 0.5rem; margin-bottom: 1.5rem;">
+          <input id="edit-isexportable" type="checkbox" formControlName="isExportable" />
+          <label for="edit-isexportable">Hacer esta herramienta pública (Exportable)</label>
+        </div>
+
+        <!-- Parameters Section -->
+        <div class="form-group full-width section-title" style="margin-top: 2rem;">
+          <div class="section-heading">
+            <h4>Parámetros</h4>
+            <button type="button" class="btn secondary btn-add-param" (click)="addParameter()">+ Añadir Parámetro</button>
+          </div>
+
+          <div formArrayName="parameters" class="parameters-list"
+            style="display: flex; flex-direction: column; gap: 1rem;">
+            <div *ngFor="let param of parameters.controls; let i=index" [formGroupName]="i" class="parameter-row param-card">
+
+              <button type="button" class="btn delete-btn param-remove" (click)="removeParameter(i)" title="Eliminar parámetro">🗑️</button>
+
+              <div class="param-fields">
+                <div class="form-group param-input-tight">
+                  <label class="param-label-sm">Nombre <span class="form-required">*</span></label>
+                  <input type="text" formControlName="name" placeholder="Ej. q">
+                </div>
+
+                <div class="form-group param-input-tight">
+                  <label class="param-label-sm">Tipo <span class="form-required">*</span></label>
+                  <select formControlName="type">
+                    <option value="STRING">String</option>
+                    <option value="NUMBER">Number</option>
+                    <option value="BOOLEAN">Boolean</option>
+                    <option value="ARRAY">Array</option>
+                  </select>
+                </div>
+
+                <div class="form-group full-width param-full param-input-tight">
+                  <label class="param-label-sm">Descripción
+                    <span class="form-required">*</span></label>
+                  <input type="text" formControlName="description" placeholder="Ej. Nombre de la ciudad">
+                </div>
+
+                <div class="form-group checkbox-group param-full" style="padding-top: 0.5rem;">
+                  <input type="checkbox" [id]="'edit-required-'+i" formControlName="required" />
+                  <label [for]="'edit-required-'+i">Requerido</label>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="parameters.controls.length === 0" class="empty-params">
+              <p>Esta herramienta no tiene parámetros definidos.</p>
+            </div>
+          </div>
+        </div>
+
+        <div *ngIf="error" class="alert error" style="margin-top: 15px;">{{ error }}</div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn secondary" (click)="closeEditModal()">Cancelar</button>
+          <button type="submit" class="btn primary" [disabled]="isSubmittingEdit || editForm.invalid">
+            <span *ngIf="!isSubmittingEdit">Guardar Cambios</span>
+            <span *ngIf="isSubmittingEdit">Guardando...</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+  }
+
+  <!-- Export Modal -->
+  @if (showExportModal) {
+  <div class="modal-overlay" (click)="closeExportModal()">
+    <div class="modal-content modal--wide modal--wide-lg" (click)="$event.stopPropagation()">
+      <h3 class="modal-title">{{ 'HOME.EXPORT_MODAL.TITLE' | translate }}</h3>
+      <p class="modal-lead">{{ 'HOME.EXPORT_MODAL.LEAD' | translate }}</p>
+
+      <div class="export-panel">
+        <!-- Buscador de herramientas -->
+        <div class="export-search-container">
+          <input type="text"
+                 [(ngModel)]="exportSearchQuery"
+                 placeholder="Buscar herramientas por nombre o código..."
+                 class="export-search-input" />
+        </div>
+
+        <div class="export-panel-head">
+          <h4>{{ 'HOME.EXPORT_MODAL.AVAILABLE_PROVIDERS' | translate: { count: filteredExportableProviders.length } }}</h4>
+          <button type="button" class="btn secondary btn-select-all" (click)="selectAllExport()">
+            {{ isAllToolsSelected() ? ('HOME.EXPORT_MODAL.DESELECT_ALL' | translate) : ('HOME.EXPORT_MODAL.SELECT_ALL' | translate) }}
+          </button>
+        </div>
+
+        @if (filteredExportableProviders.length === 0) {
+        <p class="export-empty">{{ 'HOME.EXPORT_MODAL.EMPTY' | translate }}</p>
+        } @else {
+        <div class="export-list">
+          @for (provider of filteredExportableProviders; track provider.name) {
+          <details class="export-provider-group">
+            <summary class="export-provider-summary">
+              <div class="export-provider-left" (click)="$event.stopPropagation()">
+                <input type="checkbox"
+                       [checked]="isProviderFullySelected(provider)"
+                       [indeterminate]="isProviderPartiallySelected(provider)"
+                       (change)="toggleProviderSelection(provider)"
+                       class="export-checkbox" />
+                <div class="export-provider-info">
+                  <span class="export-provider-name">{{ provider.name }}</span>
+                  <span class="export-provider-url">{{ provider.baseUrl }}</span>
+                </div>
+              </div>
+              <span class="badge secondary export-provider-badge">{{ provider.tools?.length || 0 }} tools</span>
+            </summary>
+
+            <div class="export-tools-body">
+              @for (tool of provider.tools; track tool.code) {
+              <label class="export-tool-row">
+                <input type="checkbox"
+                       [checked]="selectedToolCodes.has(tool.code)"
+                       (change)="toggleToolSelection(tool)"
+                       class="export-checkbox export-checkbox--sm" />
+                <div class="export-tool-info">
+                  <span class="export-tool-name">{{ tool.name }}</span>
+                  <code class="export-tool-code">{{ tool.code }}</code>
+                  <span *ngIf="tool.description" class="export-tool-desc">{{ tool.description }}</span>
+                </div>
+              </label>
+              }
+            </div>
+          </details>
+          }
+        </div>
+        }
+      </div>
+
+      <!-- n8n Export Configuration -->
+      <div class="n8n-export-config" *ngIf="exportableProviders.length > 0">
+        <h4 class="n8n-config-title">{{ 'HOME.EXPORT_MODAL.N8N_CONFIG_TITLE' | translate }}</h4>
+        <p class="helper-text n8n-config-lead">{{ 'HOME.EXPORT_MODAL.N8N_CONFIG_LEAD' | translate }}</p>
+        <div class="form-group n8n-url-group">
+          <label class="n8n-url-label">{{ 'HOME.EXPORT_MODAL.N8N_URL_LABEL' | translate }}</label>
+          <input type="url" [(ngModel)]="invokUrl" [ngModelOptions]="{standalone: true}" placeholder="http://localhost:8080"
+            class="n8n-url-input" />
+        </div>
+      </div>
+
+      <!-- MCP Server Export Configuration -->
+      <div class="n8n-export-config" *ngIf="exportableProviders.length > 0">
+        <h4 class="n8n-config-title">{{ 'HOME.EXPORT_MODAL.MCP_CONFIG_TITLE' | translate }}</h4>
+        <p class="helper-text n8n-config-lead">{{ 'HOME.EXPORT_MODAL.MCP_CONFIG_LEAD' | translate }}</p>
+        <div class="form-group n8n-url-group">
+          <label class="n8n-url-label">{{ 'HOME.EXPORT_MODAL.MCP_NAME_LABEL' | translate }}</label>
+          <input type="text" [(ngModel)]="mcpServerName" [ngModelOptions]="{standalone: true}"
+            [placeholder]="'HOME.EXPORT_MODAL.MCP_NAME_PLACEHOLDER' | translate" class="n8n-url-input" />
+        </div>
+        <p class="helper-text" *ngIf="hasOauth2SelectedForMcp()" style="color: var(--danger, #f04a4a);">
+          {{ 'HOME.EXPORT_MODAL.MCP_OAUTH_WARNING' | translate }}
+        </p>
+      </div>
+
+      <div class="modal-actions export-modal-actions">
+        <button type="button" class="btn danger export-modal-actions__cancel" (click)="closeExportModal()">
+          {{ 'MODALS.CANCEL' | translate }}
+        </button>
+
+        <div class="export-modal-actions__exports">
+          <div class="export-action">
+            <button type="button" class="btn primary" (click)="exportAsN8nWorkflowProxy()"
+              [disabled]="isExporting || selectedToolCodes.size === 0">
+              <span>{{ 'HOME.EXPORT_MODAL.DOWNLOAD_N8N_PROXY' | translate }}</span>
+            </button>
+            <span class="info-tooltip" [attr.data-tooltip]="'HOME.EXPORT_MODAL.N8N_PROXY_DESC' | translate">?</span>
+          </div>
+
+          <div class="export-action">
+            <button type="button" class="btn primary" (click)="exportAsN8nWorkflowDirect()"
+              [disabled]="isExporting || selectedToolCodes.size === 0">
+              <span>{{ 'HOME.EXPORT_MODAL.DOWNLOAD_N8N_DIRECT' | translate }}</span>
+            </button>
+            <span class="info-tooltip" [attr.data-tooltip]="'HOME.EXPORT_MODAL.N8N_DIRECT_DESC' | translate">?</span>
+          </div>
+
+          <div class="export-action">
+            <button type="button" class="btn primary" (click)="exportAsMcpBridge()"
+              [disabled]="isExporting || selectedToolCodes.size === 0 || hasOauth2SelectedForMcp()">
+              <span>{{ 'HOME.EXPORT_MODAL.DOWNLOAD_MCP' | translate }}</span>
+            </button>
+            <span class="info-tooltip" [attr.data-tooltip]="'HOME.EXPORT_MODAL.MCP_DESC' | translate">?</span>
+          </div>
+
+          <div class="export-action">
+            <button type="button" class="btn primary" (click)="exportSelectedProviders()"
+              [disabled]="isExporting || selectedToolCodes.size === 0">
+              <span *ngIf="!isExporting">
+                {{ (selectedToolCodes.size > 0 ? ('HOME.EXPORT_MODAL.DOWNLOAD_JSON_SPECIFIC_TOOLS' | translate: { count: selectedToolCodes.size }) : ('HOME.EXPORT_MODAL.DOWNLOAD_JSON_ALL_TOOLS' | translate)) }}
+              </span>
+              <span *ngIf="isExporting">{{ 'HOME.EXPORT_MODAL.GENERATING' | translate }}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+
+  <!-- Native Dialog: Exports Locked in 48h Sandbox -->
+  <dialog #sandboxExportDialog
+          class="invok-dialog"
+          closedby="any"
+          aria-labelledby="sandbox-export-title"
+          (close)="onDialogClose(sandboxExportDialog, 'export')"
+          (pointerdown)="onDialogPointerDown($event, sandboxExportDialog)"
+          (pointerup)="onDialogPointerUp($event, sandboxExportDialog)">
+    <div class="invok-dialog__body">
+      <div class="invok-dialog__header">
+        <h1 id="sandbox-export-title" class="invok-dialog__title">🔒 {{ 'HOME.SANDBOX_EXPORT_MODAL.TITLE' | translate }}</h1>
+        <button type="button" class="invok-dialog__close" (click)="closeSandboxExportDialog()" [attr.aria-label]="'MODALS.CANCEL' | translate">✕</button>
+      </div>
+      <p class="invok-dialog__lead">{{ 'HOME.SANDBOX_EXPORT_MODAL.DESC' | translate }}</p>
+      <ul class="sandbox-export-list">
+        <li><strong>MCP Bridge (Go standalone):</strong> {{ 'HOME.SANDBOX_EXPORT_MODAL.ITEM_GO' | translate }}</li>
+        <li><strong>Receta JSON secret-free:</strong> {{ 'HOME.SANDBOX_EXPORT_MODAL.ITEM_JSON' | translate }}</li>
+        <li><strong>n8n Direct / Proxy + OpenAPI:</strong> {{ 'HOME.SANDBOX_EXPORT_MODAL.ITEM_N8N' | translate }}</li>
+      </ul>
+      <div class="invok-dialog__actions">
+        <button type="button" class="btn secondary" (click)="closeSandboxExportDialog()">{{ 'MODALS.CANCEL' | translate }}</button>
+        <a routerLink="/auth/register" class="btn primary" autofocus>{{ 'HOME.SANDBOX.CONTACT_CTA' | translate }} →</a>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Native Dialog: Inline Tool Tester (JSON vs TOON) -->
+  <dialog #testToolDialog
+          class="invok-dialog invok-dialog--wide"
+          closedby="any"
+          aria-labelledby="test-tool-title"
+          (close)="onDialogClose(testToolDialog, 'test')"
+          (pointerdown)="onDialogPointerDown($event, testToolDialog)"
+          (pointerup)="onDialogPointerUp($event, testToolDialog)">
+    <div class="invok-dialog__body" *ngIf="toolToTest">
+      <div class="invok-dialog__header">
+        <div>
+          <h1 id="test-tool-title" class="invok-dialog__title">▶ {{ 'HOME.TEST_MODAL.TITLE' | translate: { name: toolToTest.name } }}</h1>
+          <code class="tool-code">{{ toolToTest.code }} · {{ toolToTest.httpMethod }} {{ toolToTest.endpointPath }}</code>
+        </div>
+        <button type="button" class="invok-dialog__close" (click)="closeTestModal()" [attr.aria-label]="'MODALS.CANCEL' | translate">✕</button>
+      </div>
+
+      <form class="tester-form" (ngSubmit)="runToolTest()">
+        <div class="tester-params" *ngIf="toolToTest.parameters?.length">
+          <div class="tester-param-field" *ngFor="let param of toolToTest.parameters; let idx = index">
+            <label [for]="'test-param-' + param.name">
+              {{ param.name }} <span class="form-required" *ngIf="param.required">*</span>
+              <small class="tester-param-type">({{ param.type || 'STRING' }})</small>
+            </label>
+            <input
+              [id]="'test-param-' + param.name"
+              type="text"
+              [(ngModel)]="testParams[param.name]"
+              [name]="'param_' + param.name"
+              [placeholder]="param.description || ''"
+              [attr.autofocus]="idx === 0 ? '' : null" />
+          </div>
+        </div>
+        <p class="tester-no-params" *ngIf="!toolToTest.parameters?.length">{{ 'HOME.TEST_MODAL.NO_PARAMS' | translate }}</p>
+
+        <div class="tester-run-row">
+          <button type="submit" class="btn primary" [disabled]="isRunningTest" [attr.autofocus]="!toolToTest.parameters?.length ? '' : null">
+            {{ (isRunningTest ? 'HOME.TEST_MODAL.RUNNING' : 'HOME.TEST_MODAL.RUN_BTN') | translate }}
+          </button>
+          <span class="tester-hint">{{ 'HOME.TEST_MODAL.HINT' | translate }}</span>
+        </div>
+      </form>
+
+      <div *ngIf="testError" class="alert error tester-alert" role="alert">{{ testError }}</div>
+
+      <div class="tester-results" *ngIf="testResult && testResult.success">
+        <div class="tester-metrics">
+          <span class="tester-metric">⏱ {{ testResult.executionTimeMs }} ms</span>
+          <span class="tester-metric tester-metric--raw">JSON: {{ testResult.rawChars | number }} chars</span>
+          <span class="tester-metric tester-metric--toon">TOON: {{ testResult.toonChars | number }} chars</span>
+          <span class="tester-metric tester-metric--saving">−{{ testResult.savingsPercentage | number:'1.0-1' }}% ({{ testResult.savedChars | number }} chars)</span>
+        </div>
+
+        <div class="tester-compare-grid">
+          <div class="tester-pane">
+            <div class="tester-pane__head">{{ 'HOME.TEST_MODAL.RAW_JSON' | translate }}</div>
+            <pre class="tester-code"><code>{{ testResult.prettyJson || testResult.compactJson }}</code></pre>
+          </div>
+          <div class="tester-pane tester-pane--toon">
+            <div class="tester-pane__head">{{ 'HOME.TEST_MODAL.TOON_OUTPUT' | translate }}</div>
+            <pre class="tester-code"><code>{{ testResult.toonOutput }}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="invok-dialog__actions">
+        <button type="button" class="btn secondary" (click)="closeTestModal()">{{ 'HOME.TEST_MODAL.CLOSE' | translate }}</button>
+      </div>
+    </div>
+  </dialog>
+</div>

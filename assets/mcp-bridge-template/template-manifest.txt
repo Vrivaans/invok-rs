@@ -1,0 +1,21 @@
+# Files copied into the exported MCP bridge ZIP.
+# Format: <classpath-relative-source> or <source>-><target-in-zip>
+# recipe.json is replaced with the generated recipe; README.md gets branding placeholders replaced.
+go.mod
+main.go
+recipe.json
+README.md
+gitignore.txt->.gitignore
+internal/recipe/recipe.go
+internal/mcp/protocol.go
+internal/mcp/toolslist.go
+internal/mcp/handler.go
+internal/mcp/handler_test.go
+internal/server/http.go
+internal/server/stdio.go
+internal/executor/executor.go
+internal/executor/auth.go
+internal/executor/dynamicauth.go
+internal/executor/template.go
+internal/executor/template_test.go
+internal/executor/executor_test.go

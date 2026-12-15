@@ -1,0 +1,11 @@
+# Binaries
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Local credentials — never commit
+.env
+
+# Build output
+/dist/

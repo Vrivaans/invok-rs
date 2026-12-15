@@ -1,0 +1,6 @@
+target/
+frontend/
+.env
+.git/
+*.log
+.DS_Store

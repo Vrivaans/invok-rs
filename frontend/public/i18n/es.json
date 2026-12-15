@@ -1,0 +1,636 @@
+{
+  "NAVBAR": {
+    "HOME": "Inicio",
+    "TOOLS": "Herramientas",
+    "ANALYTICS": "Analíticas",
+    "BRIDGE_TOKEN": "Invok Token",
+    "DOCS": "Documentación",
+    "TUTORIALS": "Tutoriales",
+    "SETUP_MCP": "Configurá tu MCP Client",
+    "MCP_CONNECTED": "MCP Conectado",
+    "LOGOUT": "Cerrar sesión"
+  },
+  "HOME": {
+    "PAGE_LABEL": "Resumen",
+    "TITLE": "IA como cerebro, Invok como sus manos",
+    "EXPORT_BUTTON": "Exportar Herramientas",
+    "SAVED_TOOLS_TITLE": "Herramientas Guardadas",
+    "ACTIVE": "Activa",
+    "INACTIVE": "Inactiva",
+    "DESCRIPTION": "Todas las herramientas API registradas. Haz clic en una para editarla.",
+    "TOOLS_COUNT": "{{count}} herramientas",
+    "DELETE_PROVIDER_TITLE": "Eliminar proveedor y sus herramientas",
+    "EMPTY_STATE": "No hay herramientas registradas.",
+    "STATUS_HEALTHY": "Sana",
+    "STATUS_UNHEALTHY": "No sana",
+    "DELETE_TOOL": "Eliminar herramienta",
+    "TOGGLE_TOOL_ACTIVATE": "Activar herramienta",
+    "TOGGLE_TOOL_DEACTIVATE": "Desactivar herramienta",
+    "TOGGLE_PROVIDER_ACTIVATE": "Activar todas las herramientas de este proveedor",
+    "TOGGLE_PROVIDER_DEACTIVATE": "Desactivar todas las herramientas de este proveedor",
+    "EXPORT_MODAL": {
+      "TITLE": "Exportar Herramientas Públicas",
+      "LEAD": "Crea un archivo JSON con los proveedores y herramientas exportables para compartir con otros agentes y plataformas.",
+      "AVAILABLE_PROVIDERS": "Proveedores Disponibles ({{count}})",
+      "SELECT_ALL": "Seleccionar Todos",
+      "DESELECT_ALL": "Desmarcar Todos",
+      "EMPTY": "No hay herramientas públicas disponibles para exportar.",
+      "TOOLS_COUNT": "{{count}} herramientas",
+      "DOWNLOAD_JSON_SPECIFIC": "Descargar JSON ({{count}} proveedores)",
+      "DOWNLOAD_JSON_ALL": "Descargar JSON (Todos los proveedores)",
+      "DOWNLOAD_JSON_SPECIFIC_TOOLS": "Descargar JSON ({{count}} herramientas)",
+      "DOWNLOAD_JSON_ALL_TOOLS": "Descargar JSON (Todas)",
+      "GENERATING": "Generando...",
+      "DOWNLOAD_N8N_PROXY": "Exportar n8n (Proxy)",
+      "DOWNLOAD_N8N_DIRECT": "Exportar n8n (Directo)",
+      "N8N_PROXY_DESC": "El flujo de n8n usará Invok como intermediario. Las peticiones pasarán por Invok y requerirán configurar tu token (PAT) de Invok.",
+      "N8N_DIRECT_DESC": "El flujo de n8n llamará directamente a la API origen. No pasa por Invok y necesitarás configurar las credenciales directamente en los nodos de n8n.",
+      "N8N_CONFIG_TITLE": "Configuración para n8n",
+      "N8N_CONFIG_LEAD": "Especifica los datos de conexión que usarán los nodos de n8n para conectarse a este servidor Invok.",
+      "N8N_URL_LABEL": "URL Base de Invok",
+      "N8N_TOKEN_LABEL": "X-Invok-Token (PAT)",
+      "MCP_CONFIG_TITLE": "Servidor MCP Standalone (Go)",
+      "MCP_CONFIG_LEAD": "Descarga un servidor MCP en Go autocontenido y con tu marca, con los proveedores seleccionados incluidos. Corre en tu propia infraestructura, sin Invok, leyendo credenciales de variables de entorno.",
+      "MCP_NAME_LABEL": "Nombre de la empresa / servidor",
+      "MCP_NAME_PLACEHOLDER": "ej. Acme Corp",
+      "DOWNLOAD_MCP": "Exportar Servidor MCP",
+      "MCP_DESC": "Genera un ZIP con un proyecto Go compilable: transportes Streamable HTTP y stdio, tus herramientas curadas y un .env.example para credenciales. Los proveedores OAuth2 no están soportados.",
+      "MCP_OAUTH_WARNING": "Tu selección incluye proveedores OAuth2, que no están soportados por el servidor MCP standalone. Quítalos de la selección o usa el gateway de Invok.",
+      "MCP_ERROR": "Ocurrió un error al generar el servidor MCP.",
+      "SELECT_AT_LEAST_ONE": "Por favor, selecciona al menos una herramienta para exportar."
+    },
+    "SANDBOX": {
+      "EXPIRES_IN": "Expira en {{time}}",
+      "EXECUTIONS": "{{used}}/{{limit}} ejecuciones",
+      "LIMITS": "Máx {{providers}} providers · {{tools}} tools",
+      "CONTACT_CTA": "Crear cuenta",
+      "EXPORTS_DISABLED_NOTICE": "Los exports (MCP standalone, receta JSON, n8n y OpenAPI) están deshabilitados en el sandbox rápido.",
+      "CONTACT_LINK": "Registrate gratis en esta instancia para habilitarlos",
+      "TOKEN_READY_TITLE": "Tu Invok Token del Sandbox está listo para conectar clientes MCP:",
+      "COPY_TOKEN": "Copiar Token",
+      "COPY_MCP_JSON": "Copiar config MCP HTTP"
+    },
+    "SANDBOX_EXPORT_MODAL": {
+      "TITLE": "Exports deshabilitados en 48h Sandbox",
+      "DESC": "En el sandbox rápido podés probar tus APIs, TOON y MCP en vivo. Creá tu cuenta en esta instancia para desbloquear todas las exportaciones sin límites:",
+      "ITEM_GO": "Ejecutable autocontenido en Go sin dependencias ni credenciales embebidas.",
+      "ITEM_JSON": "Plantilla editable sin secretos para distribuir a tus clientes o entornos.",
+      "ITEM_N8N": "Workflows n8n listos para importar + especificación OpenAPI 3.0 dinámica."
+    },
+    "TEST_MODAL": {
+      "OPEN_BTN": "Probar",
+      "OPEN_BTN_TITLE": "Ejecutar herramienta en vivo y comparar JSON vs TOON",
+      "TITLE": "Probar {{name}} (JSON vs TOON)",
+      "NO_PARAMS": "Esta herramienta no requiere parámetros.",
+      "RUN_BTN": "Ejecutar y comparar TOON",
+      "RUNNING": "Ejecutando...",
+      "HINT": "Consume 1 ejecución de tu cuota y registra la métrica en Analíticas.",
+      "RAW_JSON": "JSON crudo de la API",
+      "TOON_OUTPUT": "Salida comprimida (TOON)",
+      "CLOSE": "Cerrar",
+      "ERROR_GENERIC": "No se pudo ejecutar la herramienta."
+    }
+  },
+  "TOOLS": {
+    "TITLE": "Herramientas API",
+    "SUBTITLE": "Añade y configura tus proveedores y herramientas manualmente o importa de OpenAPI.",
+    "IMPORTER_LABEL": "Importador Rápido (Invok JSON u OpenAPI)",
+    "IMPORTER_HELPER": "Pega el JSON exportado directamente de otro agente Invok, o usa un Swagger 2.0 / OpenAPI 3.x y procesaremos las rutas por ti.",
+    "PROCESS_BUTTON": "Procesar JSON",
+    "SECTION_PROVIDER": "1. Configuración del Proveedor (Base)",
+    "CREATE_NEW_PROVIDER": "Crear nuevo proveedor para todas estas herramientas",
+    "SELECT_EXISTING": "Seleccionar Proveedor Existente",
+    "CHOOSE_PROVIDER": "-- Elige un proveedor --",
+    "EDIT_PROVIDER": "Editar Proveedor Seleccionado",
+    "PROVIDER_NAME": "Nombre del Proveedor (Ej. OpenWeatherMap)",
+    "PROVIDER_CODE": "Código Único (Opcional)",
+    "BASE_URL": "URL Base",
+    "AUTH_TYPE": "Tipo de Autenticación",
+    "AUTH_NONE": "Sin Autenticación",
+    "AUTH_API_KEY": "API Key",
+    "AUTH_BEARER": "Bearer Token",
+    "AUTH_BASIC": "Basic Auth",
+    "AUTH_OAUTH2": "🔐 OAuth2 (Authorization Code)",
+    "API_KEY_LOCATION": "Ubicación (API Key)",
+    "LOCATION_HEADER": "Header",
+    "LOCATION_QUERY": "Query Parameter",
+    "LOCATION_BODY": "En Body (JSON)",
+    "API_KEY_NAME": "Nombre de la clave",
+    "API_KEY_VALUE": "Valor (Secreto)",
+    "OAUTH2_REDIRECT_URI_TITLE": "🔑 Cómo configurar el Redirect URI",
+    "OAUTH2_REDIRECT_URI_HELPER": "Primero guardá el proveedor para generar el URI. Usará tu código:",
+    "OAUTH2_CLIENT_ID": "Client ID",
+    "OAUTH2_CLIENT_SECRET": "Client Secret",
+    "OAUTH2_AUTH_URL": "URL de Autorización",
+    "OAUTH2_TOKEN_URL": "URL del Token",
+    "OAUTH2_SCOPES": "Scopes (espacio entre cada uno)",
+    "ADVANCED_OPTIONS": "Opciones Avanzadas (Custom Headers)",
+    "DYNAMIC_AUTH_TITLE": "Autenticación Dinámica (Token Exchange)",
+    "DYNAMIC_AUTH_ENABLE": "Habilitar",
+    "SECTION_ENDPOINTS": "2. Endpoints a Crear",
+    "ADD_MANUAL": "Añadir Manualmente",
+    "SUBMIT_BUTTON": "Guardar Todo",
+    "SUBMITTING": "Guardando Batch...",
+    "SECONDARY_AUTH_TITLE": "Autenticación Secundaria (App Tokens)",
+    "SECONDARY_API_KEY_NAME": "Nombre de Clave Secundaria (ej. 'token')",
+    "SECONDARY_API_KEY_VALUE": "Valor de Clave Secundaria",
+    "EDIT_PROVIDER_TITLE": "Editar Proveedor",
+    "EDIT_PROVIDER_SUBTITLE": "Actualiza la configuración base de este proveedor. Los cambios afectarán a todas sus herramientas.",
+    "BATCH_SUCCESS_NEW": "¡Proveedor y {{count}} herramientas creados con éxito!",
+    "BATCH_SUCCESS_EXISTING": "¡{{count}} herramientas añadidas al proveedor con éxito!",
+    "IMPORT_SUCCESS_INVOK": "¡Herramientas Invok importadas con éxito!",
+    "IMPORT_ERROR_INVOK": "Error al importar herramientas Invok. Verifica el formato.",
+    "IMPORT_SUCCESS_COUNT": "{{count}} endpoints procesados desde OpenAPI.",
+    "IMPORT_SUCCESS_REVIEW": "{{count}} endpoints cargados desde OpenAPI. Revísalos, confirma el proveedor y pulsa Guardar Todo para crearlos.",
+    "IMPORT_BASE_URL_REQUIRED": "No se pudo inferir una URL base absoluta; completa la URL Base del proveedor antes de guardar.",
+    "OPENAPI_PROVIDER_REQUIRED": "Para guardar los endpoints importados desde OpenAPI, completa el nombre del proveedor y una URL Base absoluta.",
+    "OPENAPI_EXISTING_PROVIDER_REQUIRED": "Para guardar los endpoints importados desde OpenAPI, selecciona un proveedor existente o crea uno nuevo con su URL Base.",
+    "EMPTY_ENDPOINTS": "No hay endpoints añadidos. Usa el importador o añade uno manualmente.",
+    "TOOL_NAME": "Nombre de Herramienta",
+    "TOOL_CODE": "Código de Herramienta",
+    "TOOL_DESCRIPTION": "Descripción",
+    "TOOL_ENABLE_NOW": "Habilitar ahora",
+    "PARAMETERS_COUNT": "Parámetros ({{count}})",
+    "ADD_PARAMETER": "Añadir Parámetro",
+    "OAUTH2_CONNECT": "Conectar con OAuth2",
+    "OAUTH2_CONNECT_HELPER": "Haz clic para autorizar la aplicación y obtener el token inicial.",
+    "OAUTH2_REDIRECT_URI_HELPER_SHORT": "Copia esta URL en la configuración de tu proveedor OAuth.",
+    "OAUTH2_REDIRECT_URI_REGISTER": "Registra esta URL en la consola OAuth del proveedor (Google, GitHub, etc.) antes de conectar.",
+    "OAUTH_PRESET_SEARCH": "Buscar integración OAuth",
+    "OAUTH_PRESET_SEARCH_PLACEHOLDER": "Ej. GitHub, Salesforce, Google…",
+    "OAUTH_PRESET_SEARCH_HELPER": "Catálogo oficial con cientos de integraciones. Escribe para filtrar (máx. 100 resultados).",
+    "OAUTH_PRESET_LABEL": "Preset OAuth (recomendado)",
+    "OAUTH_PRESET_NONE": "— Configuración manual —",
+    "OAUTH_PRESET_SELECTED": "{{name}} · flujo {{grant}}",
+    "OAUTH_PRESET_APPLY": "Resolver URLs del preset",
+    "OAUTH_PRESET_APPLYING": "Resolviendo…",
+    "OAUTH_CONNECTION_CONFIG": "Configuración de conexión",
+    "OAUTH_CONNECTION_CONFIG_OBSCURED": "Los valores guardados están ocultos. Vuelve a ingresarlos solo si necesitas cambiarlos y pulsa «Resolver URLs».",
+    "REFRESH_CACHE_BTN": "Refrescar Caché",
+    "REFRESH_CACHE_SUCCESS": "Caché de herramientas actualizada para el tenant actual ({{count}} herramientas)"
+  },
+  "MODALS": {
+    "CONFIRM_DELETE": "Confirmar Eliminación",
+    "CONFIRM_DELETE_PROVIDER": "Confirmar Eliminación de Proveedor",
+    "CANCEL": "Cancelar",
+    "DELETE": "Eliminar",
+    "DELETE_ALL": "Eliminar Todo",
+    "EDIT_TOOL": "Editar Herramienta",
+    "SAVE_CHANGES": "Guardar Cambios",
+    "SAVING": "Guardando...",
+    "SAVING_CHANGES": "Guardando cambios...",
+    "SAVED": "¡Cambios guardados con éxito!"
+  },
+  "ANALYTICS": {
+    "TITLE": "Analíticas de Ejecución",
+    "SUBTITLE": "Monitorea y audita cómo el agente de IA está utilizando las herramientas.",
+    "LOADING": "Cargando analíticas...",
+    "TOTAL_EXECUTIONS": "Total Ejecuciones (30 días)",
+    "SUCCESSFUL": "Ejecuciones Exitosas",
+    "SUCCESS_RATE": "Ratio de Éxito",
+    "AVG_LATENCY": "Latencia Promedio",
+    "LOADING_ERROR_SUMMARY": "No se pudieron cargar las analíticas principales.",
+    "LOADING_ERROR_LOGS": "No se pudo cargar el historial de ejecuciones.",
+    "HISTORY_TITLE": "Historial de Ejecuciones",
+    "RECORDS_COUNT": "{{ count }} registros",
+    "TABLE_DATE": "Fecha",
+    "TABLE_TOOL": "Herramienta",
+    "TABLE_STATUS": "Estado",
+    "TABLE_LATENCY": "Latencia",
+    "TABLE_PAYLOADS": "Payloads",
+    "VIEW_DETAILS": "Ver Detalles",
+    "STATUS_SUCCESS": "Éxito",
+    "STATUS_ERROR": "Error",
+    "EMPTY_LOGS": "No hay registros de ejecución todavía.",
+    "PAGINATION_PAGE": "Página {{ current }} de {{ total }}",
+    "MODAL_DETAILS_TITLE": "Detalles de Ejecución: {{ tool }}",
+    "ERROR_BANNER_TITLE": "Mensaje de Error",
+    "REQUEST_PAYLOAD": "Request Payload",
+    "RESPONSE_PAYLOAD": "Response Payload",
+    "TOON_SAVINGS": "Ahorro TOON",
+    "SAVED_CHARS_HINT": "{{saved}} de {{raw}} chars ahorrados",
+    "TOON_PAYLOAD": "Salida comprimida (TOON)"
+  },
+  "AUTH": {
+    "LANGUAGE_LABEL": "Idioma",
+    "LANG_ES": "Español",
+    "LANG_EN": "Inglés",
+    "LOGIN_TITLE": "Inicio de Sesión Admin",
+    "LOGIN_SUBTITLE": "Inicia sesión para gestionar tus tokens API de Invok.",
+    "USERNAME": "Usuario",
+    "PASSWORD": "Contraseña",
+    "LOGIN_BUTTON": "Iniciar Sesión",
+    "LOGGING_IN": "Iniciando sesión...",
+    "ATTEMPTS_REMAINING": "Intentos restantes: {{ count }}",
+    "LOCKED_RETRY": "Intenta de nuevo después de {{ time }}",
+    "NO_ACCOUNT": "¿No tienes una cuenta? Regístrate",
+    "RETURN_DASHBOARD": "Volver al Dashboard",
+    "SETUP_TITLE": "Registro en Invok",
+    "SETUP_SUBTITLE": "Crea tu cuenta de administrador para empezar.",
+    "ADMIN_USERNAME": "Usuario Administrador",
+    "EMAIL": "Email del Administrador",
+    "ADMIN_PASSWORD": "Contraseña Administrador",
+    "CONFIRM_PASSWORD": "Confirmar Contraseña",
+    "PASSWORD_MIN": "Mínimo 8 caracteres",
+    "CONFIGURING": "Configurando...",
+    "COMPLETE_SETUP": "Completar Registro",
+    "ALREADY_ACCOUNT": "¿Ya tienes una cuenta? Inicia sesión",
+    "REG_COMPLETE": "¡Registro Completado! 🎉",
+    "REG_SUBTITLE": "Tu espacio de trabajo ha sido aprovisionado con éxito.",
+    "BRIDGE_TOKEN_TITLE": "Tu Invok Token inicial (MCP PAT)",
+    "BRIDGE_TOKEN_HELPER": "Usá este token para conectar clientes MCP locales o remotos a este espacio de trabajo.",
+    "COPY": "Copiar",
+    "COPIED": "¡Copiado!",
+    "GO_DASHBOARD": "Ir al Dashboard",
+    "VERIFY_TITLE": "Verificá tu correo",
+    "VERIFY_SUBTITLE": "Ingresá el código de 6 dígitos que te enviamos. Después verás tu Invok Token.",
+    "VERIFY_CODE_LABEL": "Código de verificación",
+    "VERIFY_CODE_PLACEHOLDER": "000000",
+    "VERIFY_SUBMIT": "Verificar y continuar",
+    "VERIFY_SUBMITTING": "Verificando…",
+    "VERIFY_RESEND": "Reenviar código",
+    "VERIFY_RESENDING": "Enviando…",
+    "VERIFY_LOGOUT": "Cerrar sesión",
+    "VERIFY_DEADLINE": "Completá la verificación antes del",
+    "SETUP_LOADING": "Cargando…",
+    "VERIFY_RESUME_HINT": "¿Ya te registraste y no verificaste el correo? Ingresá usuario y contraseña y pedí un código nuevo.",
+    "VERIFY_RESUME_BUTTON": "Enviar nuevo código de verificación",
+    "VERIFY_RESUME_SENDING": "Enviando…",
+    "OR_SANDBOX": "o probá al instante",
+    "QUICK_TEST_BTN": "Probar ahora sin registro (48h Sandbox)",
+    "QUICK_TEST_LOADING": "Creando Sandbox…",
+    "QUICK_TEST_HINT": "Incluye Open-Meteo precargado para probar TOON al instante · 50 ejecuciones · sin email.",
+    "QUICK_TEST_ERROR": "No se pudo crear el sandbox de prueba en este momento."
+  },
+  "MCP": {
+    "TITLE": "Guía de Conexión MCP",
+    "SUBTITLE": "Instrucciones para conectar tu agente de IA con Invok.",
+    "CLAUDE_DESC": "Para conectar Claude Desktop con Invok, edita tu archivo de configuración en ~/Library/Application Support/Claude/claude_desktop_config.json y añade la siguiente sección:",
+    "CLAUDE_PATH_HINT": "Reemplazá /path/to/invok-mcp por la ruta real al ejecutable invok-mcp descargado, y <Invok-Token> por tu Invok Token.",
+    "VSCODE_DESC": "Agrega la siguiente sección en tu archivo .vscode/settings.json del proyecto. VS Code detectará el servidor MCP automáticamente:",
+    "ANTIGRAVITY_DESC": "Para usar Invok con el agente Antigravity de Google DeepMind, agrega la siguiente entrada en tu archivo mcp_config.json:",
+    "BRIDGE_TITLE": "Bridge MCP (stdio)",
+    "BRIDGE_INTRO": "Para clientes MCP que solo admiten stdio: descargá el binario para tu sistema y configurá la ruta en el cliente. Archivos publicados en el repositorio handsai-bridge.",
+    "BRIDGE_WINDOWS": "Windows (64-bit) — .zip",
+    "BRIDGE_LINUX": "Linux (x64) — .tar.gz",
+    "BRIDGE_MAC_ARM": "macOS (Apple Silicon) — .tar.gz",
+    "BRIDGE_MAC_INTEL": "macOS (Intel) — .tar.gz",
+    "STREAMABLE_TITLE": "MCP remoto (Streamable HTTP)",
+    "STREAMABLE_DESC": "Si tu cliente MCP soporta conexión remota por HTTP, podés apuntarlo directo a Invok usando POST /mcp. En este modo no necesitás el bridge.",
+    "STREAMABLE_HINT": "Reemplazá <Invok-Token> por tu Invok Token."
+  },
+  "GUIDE": {
+    "DOCS": {
+      "TITLE": "Documentación de Integraciones Invok",
+      "SUBTITLE": "Guía pública para humanos y agentes con reglas, casos avanzados y plantilla JSON.",
+      "LOADING": "Cargando documentación...",
+      "LOAD_ERROR": "No se pudo cargar la documentación pública.",
+      "OVERVIEW": "Resumen",
+      "PUBLIC_ENDPOINT": "Endpoint público",
+      "AGENT_TOOL": "Tool para agentes",
+      "CORE_RULES": "Reglas base",
+      "ADVANCED_CASES": "Casos avanzados",
+      "AUTHORING_FLOW": "Flujo recomendado",
+      "CHECKLIST": "Checklist de validación",
+      "PROVIDER_TEMPLATE": "Plantilla de provider"
+    }
+  },
+  "LANDING": {
+    "NAV": {
+      "DISTRIBUTE": "Distribución",
+      "TOON": "TOON",
+      "PLATFORM": "Plataforma",
+      "USE_CASES": "Casos de uso",
+      "LOGIN": "Ingresar",
+      "DEMO": "Crear cuenta",
+      "MENU": "Abrir menú",
+      "LANG": "Cambiar idioma"
+    },
+    "COMMON": {
+      "COPY": "Copiar",
+      "COPIED": "¡Copiado!"
+    },
+    "HERO": {
+      "TITLE_A": "Conectá APIs complejas una vez.",
+      "TITLE_B": "Distribuilas como ejecutable standalone, receta o flujo n8n.",
+      "SUBTITLE": "Invok convierte Odoo, tus APIs internas y cualquier REST/JSON-RPC en herramientas MCP seguras para agentes de IA. Agrupá varios proveedores en lote y exportalos en 1 clic, diseñado para que el LLM nunca vea tus credenciales.",
+      "EXAMPLE_LABEL": "Ejemplo en producción · Prompt → Resultado",
+      "EXAMPLE_TEXT": "Tu equipo le escribe a Claude: '¿Qué clientes tienen facturas vencidas y qué órdenes de producción están frenadas?' y obtiene respuestas con los datos reales de tu Odoo.",
+      "CTA_PRIMARY": "Crear cuenta",
+      "CTA_SECONDARY": "Ver en GitHub (AGPL-3.0)",
+      "PROOF_1": "53–56% menos tokens estimados que JSON minificado, hasta 68% menos que JSON formateado, en nuestros ejemplos de prueba (Odoo, e-commerce, CRM)",
+      "PROOF_2": "Login dinámico para ERPs y JSON-RPC",
+      "PROOF_3": "Diseñado para que el LLM nunca vea tus credenciales",
+      "PANEL": {
+        "INPUT": "Multi-API batch",
+        "CORE": "vault · TOON · guardrails",
+        "OUTPUT": "Export en 1 clic",
+        "TABS": "Formatos de exportación",
+        "FOOT_GO": "Credenciales leídas desde env · nada embebido en el ejecutable",
+        "FOOT_RECIPE": "Secretos reemplazados por <YOUR_API_KEY> · listo para importar",
+        "FOOT_N8N": "Credenciales enmascaradas · login dinámico encadenado"
+      }
+    },
+    "STATS": {
+      "TOON": "menos tokens estimados en nuestros ejemplos de prueba (Odoo, e-commerce, CRM)",
+      "ZERO_LEAK": "claves expuestas en el prompt del LLM · aislamiento total en servidor",
+      "FORMATS": "formatos de distribución: ejecutable MCP standalone, receta JSON y n8n",
+      "LOCAL": "self-hosted · Tus claves no salen de tu infraestructura"
+    },
+    "TOON": {
+      "LABEL": "01 · Compresión TOON",
+      "TITLE": "El mismo dato. 53–56% menos tokens estimados que JSON minificado, hasta 68% menos que JSON formateado.",
+      "SUBTITLE": "Los ERPs devuelven arrays JSON repetitivos que consumen tu ventana de contexto. Invok los transforma en notación tabular compacta antes de que lleguen al modelo (53–56% menos tokens estimados que JSON minificado, hasta 68% menos que JSON formateado, en nuestros ejemplos de prueba: Odoo, e-commerce, CRM), y los envuelve como contenido no confiable para bloquear prompt injection.",
+      "SAMPLES": "Ejemplos de respuestas reales",
+      "FORMAT": "Formato del JSON de origen",
+      "PRETTY": "JSON formateado",
+      "MINIFIED": "JSON minificado",
+      "RAW": "Respuesta cruda de la API",
+      "OUTPUT": "Respuesta comprimida (TOON)",
+      "PREFILL": "latencia de prefill",
+      "ROI": {
+        "CALLS": "Llamadas a tools por día",
+        "PRICE": "USD por 1M tokens de entrada",
+        "PER_CALL": "tokens estimados ahorrados por llamada",
+        "PER_MONTH": "tokens estimados ahorrados por mes",
+        "USD": "ahorro mensual estimado",
+        "NOTE": "Simulación en vivo del motor de compresión y sanitización de Invok. Tokens estimados con heurística tipo BPE; el ahorro real varía según el modelo y el tokenizer. La latencia de prefill escala con los tokens de entrada."
+      },
+      "EST_TOKENS": "tokens est."
+    },
+    "DISTRIBUTE": {
+      "LABEL": "02 · Build once, ship anywhere",
+      "TITLE": "Construí una vez. Distribuí a cualquier cliente. Cero fuga de secretos.",
+      "SUBTITLE": "Configurás tu API compleja en Invok una sola vez. Después la entregás a clientes, partners o a tu equipo en el formato que necesiten, sin que tu token salga nunca de tu entorno.",
+      "FLOW": {
+        "SOURCE": {
+          "TITLE": "Tu API compleja",
+          "DESC": "Importá una especificación o definí endpoints a mano: login previo, JSON-RPC, headers custom, múltiples proveedores en lote."
+        },
+        "VAULT": {
+          "TITLE": "Invok vault",
+          "DESC": "Credenciales cifradas en servidor. Las claves se inyectan del lado del servidor y no viajan en el prompt."
+        },
+        "RECIPE": {
+          "TITLE": "Receta JSON secret-free",
+          "DESC": "Editable y sin lock-in: el cliente la importa en su Invok y solo carga su propio token."
+        },
+        "BINARY": {
+          "TITLE": "Ejecutable MCP standalone",
+          "DESC": "Autocontenido y con cero dependencias. Corre 100% en tu máquina o servidor sin infraestructura extra."
+        },
+        "N8N": {
+          "TITLE": "Workflow n8n / OpenAPI 3.0",
+          "DESC": "Nodos HTTP pre-configurados con login encadenado, o una spec OpenAPI generada dinámicamente."
+        }
+      },
+      "COMPANY": {
+        "TAG": "Empresas con APIs propias",
+        "TITLE": "Dale a tus clientes un MCP oficial sin mantener infraestructura",
+        "DESC": "Tu equipo modela la API una vez. Cada cliente recibe un ejecutable MCP standalone o receta y usa sus propias credenciales.",
+        "P1": "Ejecutable MCP standalone autocontenido (cero dependencias)",
+        "P2": "Tus credenciales de servicio nunca viajan en el paquete",
+        "P3": "Se conecta a Claude Desktop, Cursor, Claude Code y más"
+      },
+      "AGENCY": {
+        "TAG": "Agencias y partners ERP",
+        "TITLE": "Convertí cada integración en un producto entregable",
+        "DESC": "Partners de Odoo y agencias de n8n: empaquetá una vez y replicá en cada cliente sin exponer credenciales.",
+        "P1": "Recetas reutilizables entre clientes, sin copiar tokens",
+        "P2": "Export directo a n8n para flujos deterministas",
+        "P3": "Aislamiento por subtenant y scopes por token de acceso"
+      },
+      "ZERO_LEAK": "Diseñado para que el LLM nunca vea tus credenciales: las recetas reemplazan cada clave por <YOUR_API_KEY>, el ejecutable standalone las lee del entorno del cliente y el workflow n8n llega enmascarado."
+    },
+    "HOW": {
+      "LABEL": "03 · Cómo funciona",
+      "TITLE": "Importar un Swagger crudo no alcanza.",
+      "SUBTITLE": "El valor está en curar y describir bien las acciones para que el modelo no se confunda ni pise datos desde tu propia instancia.",
+      "STEPS": {
+        "S1": {
+          "TITLE": "Tus APIs y su documentación",
+          "DESC": "Sumás la documentación de una o varias APIs desde la interfaz web o generando una receta compatible con Invok para importarla en segundos."
+        },
+        "S2": {
+          "TITLE": "Curaduría",
+          "DESC": "Exponer cientos de endpoints sin criterio confunde al modelo. Elegís y describís solo las acciones útiles para tu flujo, descartando parámetros vacíos."
+        },
+        "S3": {
+          "TITLE": "Validación",
+          "DESC": "Probás respuestas reales y compresión TOON directamente desde Invok contra tu API."
+        },
+        "S4": {
+          "TITLE": "Exportación",
+          "DESC": "Generás el proyecto MCP standalone en Go, la receta JSON editable sin credenciales y el flujo para n8n."
+        },
+        "S5": {
+          "TITLE": "Puesta en marcha",
+          "DESC": "Conectás tus clientes MCP (Antigravity, Claude Desktop, Cursor) o flujos n8n usando X-Invok-Token y scopes por token."
+        }
+      },
+      "AUTONOMOUS": "100% Open Source bajo GNU AGPL-3.0: compresión TOON, exportación ilimitada de servidores MCP en Go, flujos n8n y control de scopes por token incluidos de serie."
+    },
+    "BENTO": {
+      "LABEL": "04 · Plataforma",
+      "TITLE": "Pensado para APIs complejas y sistemas legacy.",
+      "SUBTITLE": "ERPs como Odoo pueden devolver HTTP 200 con la sesión vencida, usar JSON-RPC o exigir un login previo, y los parámetros nulos pueden pisar datos. Invok está diseñado para manejar esas particularidades.",
+      "CARDS": {
+        "ERP": {
+          "TITLE": "Odoo & ERP ready",
+          "DESC": "Templates JSON-RPC, login previo dinámico y detección de sesión expirada incluso en respuestas HTTP 200, con re-login y reintento automático. Los parámetros nulos que el agente no envía se podan para no corromper tu base de datos."
+        },
+        "SECURITY": {
+          "TITLE": "Guardrails de seguridad",
+          "DESC": "Seguridad zero-trust en cada llamada, de punta a punta.",
+          "L1": "Credenciales inyectadas en servidor: no viajan en el prompt",
+          "L2": "Bloqueo de acceso a redes internas y metadata (SSRF)",
+          "L3": "Data Egress Scrubber: redacta JWT y claves PEM",
+          "L4": "Sanitización de prompt injection con <UntrustedExternalContent>",
+          "L5": "Aislamiento por subtenant y token de acceso"
+        },
+        "BATCH": {
+          "TITLE": "Multi-API batching + memoria nativa",
+          "DESC": "Combiná varios proveedores en un único endpoint MCP con persistencia de tareas, intenciones y conocimiento para agentes de largo plazo."
+        },
+        "PERF": {
+          "TITLE": "Alta concurrencia y arranque rápido",
+          "DESC": "Miles de llamadas concurrentes sin bloqueos y conexión liviana por HTTP o stdio para clientes locales."
+        },
+        "TENANT": {
+          "TITLE": "Gobernanza multi-tenant",
+          "DESC": "Subtenants, scopes por token y spec OpenAPI 3.0 dinámica para que el administrador elija exactamente qué puede ejecutar cada agente."
+        },
+        "AUTH": {
+          "TITLE": "Auth flexible y login dinámico",
+          "DESC": "API Key (header, query o body), Bearer, Basic Auth, headers custom y login previo dinámico con extracción automática de token."
+        }
+      }
+    },
+    "USE_CASES": {
+      "LABEL": "05 · Combos reales",
+      "TITLE": "Arquitecturas reales, listas para desplegar",
+      "SUBTITLE": "Combinaciones probadas de APIs complejas para operación diaria, desarrollo y publicación.",
+      "PROBLEM": "Problema",
+      "SOLUTION": "Con Invok",
+      "COMBOS": {
+        "ERP": {
+          "TITLE": "Odoo ERP completo",
+          "PROBLEM": "Consultar CRM, Ventas, Facturación y Producción/MRP requiere navegar pantallas o escribir integraciones frágiles que fallan cuando expira la sesión.",
+          "SOLUTION": "Operado en lenguaje natural desde un único endpoint MCP, con respuestas comprimidas con TOON y manejo de sesiones dinámicas.",
+          "OUTCOME": "→ Consultas y operación real sobre Odoo sin exponer credenciales"
+        },
+        "DEV": {
+          "TITLE": "Gestión y desarrollo desde el IDE",
+          "PROBLEM": "Cambiar de contexto entre el tablero de tareas, el código y las APIs internas frena al equipo técnico.",
+          "SOLUTION": "Consulta y movimiento de tarjetas en Trello junto con ejecución de endpoints internos directamente desde tu agente de código en el IDE.",
+          "OUTCOME": "→ Flujo unificado dentro del IDE con scopes controlados"
+        },
+        "SOCIAL": {
+          "TITLE": "Publicación multi-red y datos públicos",
+          "PROBLEM": "Publicar en múltiples redes y consultar datos externos requiere mantener scripts separados o flujos repetitivos.",
+          "SOLUTION": "Consultas de APIs públicas de cripto y publicación en lote en LinkedIn vía Ayrshare y Bluesky desde un solo prompt, o exportado a n8n.",
+          "OUTCOME": "→ Un prompt o flujo n8n listo para ejecutar"
+        }
+      },
+      "CLOSING": "Se puede armar cualquier combinación a medida de APIs REST o JSON-RPC con API key, Bearer, Basic o login previo dinámico. Todavía no soportamos apps que requieran flujos OAuth 2.0.",
+      "VIDEOS": {
+        "TITLE": "Demos reales en video",
+        "ODOO": "Odoo CRM operado por un agente",
+        "MRP": "Producción (MRP) en Odoo",
+        "SOCIAL": "Publicación multi-red social",
+        "METEO": "APIs públicas en un prompt"
+      }
+    },
+    "HONESTY": {
+      "TITLE": "¿Cuándo NO nos necesitás y cuándo sí?",
+      "NO": {
+        "TAG": "No nos necesitás si…",
+        "DESC": "Tenés una sola API simple y estándar: un desarrollador tuyo puede levantar un MCP básico en un día con el SDK oficial."
+      },
+      "YES": {
+        "TAG": "Sí te conviene si…",
+        "DESC": "Trabajás con sistemas complejos o legacy (como Odoo: sesiones que expiran devolviendo HTTP 200, parámetros nulos que pisan datos en el ERP), payloads grandes que consumen tokens, o necesitás empaquetar y distribuir integraciones a varios clientes o equipos sin exponer credenciales."
+      }
+    },
+    "CTA": {
+      "TITLE": "Empezá a conectar tus APIs en minutos.",
+      "SUBTITLE": "Desplegalo en tu máquina o VPS con Rust y Docker, curá tus endpoints con compresión TOON y exponelos por MCP o REST sin filtrar credenciales.",
+      "PRIMARY": "Crear cuenta",
+      "SECONDARY": "Ver código en GitHub (AGPL-3.0)"
+    },
+    "FOOTER": {
+      "TEXT": "Universal MCP Gateway · Open Source (AGPL-3.0) · Zero-Trust"
+    }
+  },
+  "TUTORIALS": {
+    "TITLE": "Tutoriales",
+    "SUBTITLE": "Guías rápidas para usar Invok en flujos reales.",
+    "WATCH_ON_YOUTUBE": "Ver en YouTube",
+    "VIDEOS": {
+      "EXPORT_IMPORT": {
+        "TITLE": "Guía para exportar e importar tools en Invok",
+        "DESCRIPTION": "Aprendé cómo exportar herramientas y volver a importarlas en otro entorno de Invok."
+      },
+      "ODOO_EXECUTION": {
+        "TITLE": "Guía de ejecución en Odoo",
+        "DESCRIPTION": "Tutorial práctico para ejecutar flujos de Invok dentro de Odoo."
+      }
+    }
+  },
+  "TOKEN_MANAGEMENT": {
+    "TITLE": "Tokens de Acceso (MCP)",
+    "SUBTITLE": "Administrá el token principal y creá tokens restringidos para usuarios extra o agentes.",
+    "CREATE_BUTTON": "Crear token para usuario extra",
+    "LOGOUT": "Cerrar sesión",
+    "CANCEL": "Cancelar",
+    "EMPTY": "No hay tokens configurados para este tenant.",
+    "LOADING": "Cargando tokens...",
+    "REVEALED": {
+      "TITLE": "Token generado para \"{{name}}\"",
+      "CLOSE": "Cerrar",
+      "IMPORTANT": "Importante:",
+      "INPUT_TITLE": "Nuevo Invok Token",
+      "COPY": "Copiar",
+      "COPIED": "¡Copiado!"
+    },
+    "CONFIRM_REGENERATE": {
+      "TITLE": "¿Regenerar token \"{{name}}\"?",
+      "BODY": "El secreto anterior dejará de funcionar inmediatamente y los clientes MCP que lo usen recibirán 401 Unauthorized.",
+      "YES": "Sí, regenerar"
+    },
+    "CONFIRM_DELETE": {
+      "TITLE": "¿Eliminar token \"{{name}}\"?",
+      "BODY": "Esta acción revoca el acceso de este usuario/agente de forma permanente.",
+      "YES": "Sí, eliminar"
+    },
+    "BADGES": {
+      "ADMIN": "Admin · Acceso Total",
+      "READ_ONLY": "Solo Lectura (GET)",
+      "RESTRICTED": "Restringido",
+      "TOOLS_COUNT": "{{count}} tool(s)",
+      "EXPIRED": "Expirado",
+      "EXPIRING_SOON": "Expira pronto"
+    },
+    "META": {
+      "FINGERPRINT": "Fingerprint",
+      "CREATED": "Creado",
+      "LAST_USED": "Último uso",
+      "EXPIRES": "Expira",
+      "NEVER": "Nunca"
+    },
+    "ACTIONS": {
+      "EDIT": "Editar",
+      "REGENERATE": "Regenerar",
+      "DELETE": "Eliminar"
+    },
+    "MODAL": {
+      "CREATE_TITLE": "Crear token para usuario extra",
+      "EDIT_TITLE": "Editar token",
+      "NAME_LABEL": "Nombre (usuario o agente) *",
+      "NAME_PLACEHOLDER": "Ej: Agente Soporte - Juan",
+      "DESC_LABEL": "Descripción",
+      "DESC_PLACEHOLDER": "Para qué se va a usar este token",
+      "EXPIRATION_LEGEND": "Fecha límite (opcional)",
+      "EXP_NEVER": "Sin vencimiento",
+      "EXP_30D": "30 días",
+      "EXP_90D": "90 días",
+      "EXP_1Y": "1 año",
+      "EXP_CUSTOM": "Fecha personalizada",
+      "EXP_DATETIME_LABEL": "Fecha y hora de vencimiento",
+      "EXP_HELP": "Dejar \"Sin vencimiento\" si el token se usa en integraciones que no rotan credenciales.",
+      "ADMIN_LABEL": "Acceso completo (Admin):",
+      "ADMIN_DESC": "permite todas las tools de escritura y herramientas nativas de sistema",
+      "READONLY_LABEL": "Solo lectura (GET):",
+      "READONLY_DESC": "bloquea tools POST, PUT, PATCH y DELETE.",
+      "ALLOWED_TOOLS_LABEL": "Tools permitidas (si no marcás ninguna, puede usar todas las permitidas por Solo Lectura)",
+      "NO_TOOLS": "No hay tools registradas aún en este tenant.",
+      "SAVING": "Guardando...",
+      "SUBMIT_CREATE": "Crear token",
+      "SUBMIT_SAVE": "Guardar cambios"
+    },
+    "ERRORS": {
+      "LOAD_FAILED": "No se pudieron cargar los tokens de acceso.",
+      "EXPIRATION_REQUIRED": "Elegí una fecha y hora futura.",
+      "EXPIRATION_FUTURE": "La fecha límite debe ser futura.",
+      "NAME_REQUIRED": "El nombre del token es obligatorio.",
+      "CREATE_FAILED": "No se pudo crear el token.",
+      "UPDATE_FAILED": "No se pudo actualizar el token.",
+      "REGENERATE_FAILED": "No se pudo regenerar el token.",
+      "DELETE_FAILED": "No se pudo eliminar el token."
+    },
+    "LLM_IMPORT": {
+      "TITLE": "Importación de herramientas vía LLM (invok_import_recipe)",
+      "STATUS_DISABLED": "Desactivada (Recomendado)",
+      "STATUS_ENABLED": "Activada · Solo Admin",
+      "DESC": "Por seguridad, la carga de APIs y endpoints se hace manualmente desde esta interfaz. Si activás esta opción, un LLM conectado con un X-Invok-Token de Administrador podrá registrar nuevos proveedores o endpoints mediante MCP.",
+      "ADMIN_ONLY_NOTE": "Los tokens de usuarios extra o restringidos nunca pueden ejecutar invok_import_recipe aunque esté activada para la cuenta.",
+      "ENABLE_BUTTON": "Habilitar importación vía LLM...",
+      "DISABLE_BUTTON": "Desactivar importación vía LLM",
+      "WARNING_TITLE": "Advertencia de seguridad: riesgo de prompt injection",
+      "WARNING_BODY": "Al habilitar invok_import_recipe, cualquier agente LLM que use un X-Invok-Token Admin tendrá permisos para dar de alta proveedores y endpoints externos en toda la cuenta. Si el modelo es manipulado o envenenado en otro contexto, Invok no puede detectar esa manipulación por sí solo.",
+      "RISK_CHECKBOX": "Entiendo que le otorgo permisos al LLM administrador para agregar proveedores y endpoints en mi cuenta, y asumo el riesgo en caso de que el agente sea comprometido.",
+      "CONFIRM_ENABLE": "Sí, habilitar bajo mi responsabilidad",
+      "SAVE_FAILED": "No se pudo actualizar el permiso de importación vía LLM."
+    }
+  }
+}

@@ -1,0 +1,47 @@
+<nav class="navbar" *ngIf="showMainNavbar">
+    <div class="navbar-brand">
+        <a routerLink="/home" class="brand-link">
+            <span class="brand-text"><span class="brand-accent">Inv</span>ok</span>
+        </a>
+    </div>
+    <ul class="navbar-menu">
+        <li>
+            <a routerLink="/home" routerLinkActive="active" [routerLinkActiveOptions]="{exact: true}">{{ 'NAVBAR.HOME' | translate }}</a>
+        </li>
+        <li>
+            <a routerLink="/tools" routerLinkActive="active">{{ 'NAVBAR.TOOLS' | translate }}</a>
+        </li>
+        <li>
+            <a routerLink="/analytics" routerLinkActive="active">{{ 'NAVBAR.ANALYTICS' | translate }}</a>
+        </li>
+        <li>
+            <a routerLink="/token" routerLinkActive="active">{{ 'NAVBAR.BRIDGE_TOKEN' | translate }}</a>
+        </li>
+        <li>
+            <a routerLink="/guide/integrations" routerLinkActive="active">{{ 'NAVBAR.DOCS' | translate }}</a>
+        </li>
+        <li>
+            <a routerLink="/tutoriales" routerLinkActive="active">{{ 'NAVBAR.TUTORIALS' | translate }}</a>
+        </li>
+        <li class="lang-switcher">
+            <button (click)="toggleLanguage()" class="btn-lang" title="Toggle Language">
+                <span class="lang-icon">🌐</span>
+                <span class="lang-text">{{ currentLang }}</span>
+            </button>
+        </li>
+        <li>
+            <ng-container *ngIf="{ count: (connectivityCount$ | async) } as vm">
+                <a routerLink="/guide/mcp" class="connectivity-badge"
+                    [ngClass]="{'connected': (vm.count ?? 0) > 0, 'disconnected': (vm.count ?? 0) === 0}">
+                    <span class="badge-icon">{{ (vm.count ?? 0) > 0 ? '🟢' : '🟠' }}</span>
+                    <span class="badge-text">{{ ((vm.count ?? 0) > 0 ? 'NAVBAR.MCP_CONNECTED' : 'NAVBAR.SETUP_MCP') | translate }}</span>
+                </a>
+            </ng-container>
+        </li>
+        <li *ngIf="isLoggedIn$ | async" class="logout-item">
+            <button type="button" class="btn-logout" (click)="logout()">
+                {{ 'NAVBAR.LOGOUT' | translate }}
+            </button>
+        </li>
+    </ul>
+</nav>

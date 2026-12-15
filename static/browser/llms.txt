@@ -1,0 +1,20 @@
+# Invok — Open-Source MCP Gateway for Complex & Legacy APIs
+
+Invok turns complex REST and JSON-RPC APIs (such as Odoo ERP, internal APIs, Trello, Bluesky, and LinkedIn via Postiz) into curated MCP tools for AI agents, or exports them as standalone Go MCP projects, secret-free JSON recipes, and n8n workflows.
+
+---
+
+## Key Capabilities
+
+- **Credential isolation & strict auth boundaries**: API keys and secrets are encrypted at rest and injected server-side—never exposed in LLM prompts. Admin UI management uses human `INVOK_SESSION` cookies, browser connectivity checks use dynamic `INVOK_API_KEY` cookies, and MCP (`POST /mcp`) plus REST intermediary routes (`/api/v1/execute/{tool_code}`, `/api/v1/recipes/openapi.json` for n8n and external workflows) strictly require `X-Invok-Token`.
+- **Safe-by-default tool registration**: Tools are registered manually by the administrator from the UI (`invok_import_recipe` is disabled by default and restricted strictly to Admin tokens after explicit opt-in in the UI).
+- **Complex & legacy API support**: Dynamic pre-login, HTTP 200 session-expiry detection with automatic retry, and null-parameter pruning so missing fields do not overwrite ERP data.
+- **TOON compression**: Converts verbose JSON arrays into compact tabular notation, achieving **53–56% fewer estimated tokens than minified JSON, up to 68% fewer than formatted JSON, in our test samples (Odoo, e-commerce, CRM)**, wrapped in `<UntrustedExternalContent>` tags to mitigate prompt injection.
+- **Universal distribution**: Export curated integrations as a self-contained Go MCP bridge bundle (zero runtime dependencies once compiled), an editable secret-free JSON recipe, or an n8n workflow.
+- **Authentication supported**: API Key (header, query, or body), Bearer, Basic Auth, custom headers, and dynamic pre-login. **OAuth 2.0 flows are not yet supported.**
+
+---
+
+## License & Distribution
+
+- **100% Open Source (GNU AGPL-3.0)**: Self-hosted via Docker or native Rust binary (`invok-rs`). All features—including TOON compression with savings analytics, Go MCP exports, n8n workflow generation, per-token scopes, and strict SSRF/CSRF guardrails—are included out of the box.

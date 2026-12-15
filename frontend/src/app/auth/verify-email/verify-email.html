@@ -1,0 +1,69 @@
+<div class="setup-container">
+    <div class="setup-loading setup-card" *ngIf="phase === 'loading'">
+        <p class="text-center">{{ 'AUTH.SETUP_LOADING' | translate }}</p>
+    </div>
+
+    <div class="setup-card verify-email-card" *ngIf="phase === 'verify'">
+        <div class="auth-card-toolbar">
+            <button type="button" class="btn-secondary btn-sm" (click)="logout()">
+                {{ 'AUTH.VERIFY_LOGOUT' | translate }}
+            </button>
+        </div>
+        <div class="header">
+            <h2>{{ 'AUTH.VERIFY_TITLE' | translate }}</h2>
+            <p>{{ 'AUTH.VERIFY_SUBTITLE' | translate }}</p>
+            <p class="verify-email-hint" *ngIf="authStatus?.email">
+                <strong>{{ authStatus!.email }}</strong>
+            </p>
+            <p class="deadline-hint" *ngIf="authStatus?.unverifiedAccountDeadline">
+                {{ 'AUTH.VERIFY_DEADLINE' | translate }}:
+                {{ authStatus!.unverifiedAccountDeadline | date:'medium' }}
+            </p>
+        </div>
+
+        <div class="error-box" *ngIf="verifyError">
+            {{ verifyError }}
+        </div>
+
+        <div class="form-group">
+            <label for="verify-code-page">{{ 'AUTH.VERIFY_CODE_LABEL' | translate }}</label>
+            <input id="verify-code-page" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="8"
+                [(ngModel)]="verificationCode" name="verificationCode"
+                [placeholder]="'AUTH.VERIFY_CODE_PLACEHOLDER' | translate">
+        </div>
+
+        <button type="button" class="btn-primary" (click)="submitVerification()" [disabled]="verifyLoading">
+            {{ (verifyLoading ? 'AUTH.VERIFY_SUBMITTING' : 'AUTH.VERIFY_SUBMIT') | translate }}
+        </button>
+
+        <button type="button" class="btn-secondary mt-3" (click)="resendCode()" [disabled]="resendLoading">
+            {{ (resendLoading ? 'AUTH.VERIFY_RESENDING' : 'AUTH.VERIFY_RESEND') | translate }}
+        </button>
+    </div>
+
+    <div class="token-card" *ngIf="phase === 'token' && bridgeToken">
+        <div class="header success">
+            <h2>{{ 'AUTH.REG_COMPLETE' | translate }}</h2>
+            <p>{{ 'AUTH.REG_SUBTITLE' | translate }}</p>
+        </div>
+
+        <div class="warning-box" *ngIf="serverMessage">
+            <strong>⚠️ Info:</strong> {{ serverMessage }}
+        </div>
+
+        <div class="token-display">
+            <label>{{ 'AUTH.BRIDGE_TOKEN_TITLE' | translate }}</label>
+            <div class="token-input-group">
+                <input type="text" readonly [value]="bridgeToken">
+                <button type="button" class="btn-copy" (click)="copyToken()">
+                    {{ (copied ? 'AUTH.COPIED' : 'AUTH.COPY') | translate }}
+                </button>
+            </div>
+            <small>{{ 'AUTH.BRIDGE_TOKEN_HELPER' | translate }}</small>
+        </div>
+
+        <button type="button" class="btn-primary mt-4" (click)="finishToDashboard()">
+            {{ 'AUTH.GO_DASHBOARD' | translate }}
+        </button>
+    </div>
+</div>

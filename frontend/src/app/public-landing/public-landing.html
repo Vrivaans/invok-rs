@@ -1,0 +1,488 @@
+<div class="landing-shell">
+  <!-- ============ NAV ============ -->
+  <nav class="landing-nav" [class.scrolled]="isNavScrolled || mobileNavOpen">
+    <button type="button" class="nav-logo" (click)="scrollToTop()" aria-label="Invok">
+      <span class="logo-mark" aria-hidden="true"></span>Inv<span>ok</span>
+    </button>
+
+    <button
+      type="button"
+      class="nav-burger"
+      [attr.aria-expanded]="mobileNavOpen"
+      aria-controls="landing-nav-links"
+      [attr.aria-label]="'LANDING.NAV.MENU' | translate"
+      (click)="mobileNavOpen = !mobileNavOpen">
+      <span></span><span></span>
+    </button>
+
+    <ul class="nav-links" id="landing-nav-links" [class.open]="mobileNavOpen">
+      <li><button type="button" class="nav-link" (click)="scrollToSection('distribute')">{{ 'LANDING.NAV.DISTRIBUTE' | translate }}</button></li>
+      <li><button type="button" class="nav-link" (click)="scrollToSection('toon')">{{ 'LANDING.NAV.TOON' | translate }}</button></li>
+      <li><button type="button" class="nav-link" (click)="scrollToSection('platform')">{{ 'LANDING.NAV.PLATFORM' | translate }}</button></li>
+      <li><button type="button" class="nav-link" (click)="scrollToSection('use-cases')">{{ 'LANDING.NAV.USE_CASES' | translate }}</button></li>
+      <li class="nav-sep" aria-hidden="true"></li>
+      <li><button type="button" class="lang-toggle" (click)="toggleLanguage()" [attr.aria-label]="'LANDING.NAV.LANG' | translate">{{ nextLangLabel }}</button></li>
+      <li><a routerLink="/auth/login" class="nav-link">{{ 'LANDING.NAV.LOGIN' | translate }}</a></li>
+      <li><a routerLink="/auth/register" class="btn btn-sm btn-primary">{{ 'LANDING.NAV.DEMO' | translate }}</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============ 1. HERO ============ -->
+  <section class="hero">
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="hero-grid" aria-hidden="true"></div>
+
+    <div class="section-wrap hero-layout">
+      <div class="hero-copy">
+        <h1>
+          {{ 'LANDING.HERO.TITLE_A' | translate }}
+          <span class="grad">{{ 'LANDING.HERO.TITLE_B' | translate }}</span>
+        </h1>
+        <p class="hero-sub">{{ 'LANDING.HERO.SUBTITLE' | translate }}</p>
+
+        <div class="hero-example">
+          <span class="hero-ex-label">{{ 'LANDING.HERO.EXAMPLE_LABEL' | translate }}</span>
+          <p>{{ 'LANDING.HERO.EXAMPLE_TEXT' | translate }}</p>
+        </div>
+
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" (click)="startSandbox()" [disabled]="sandboxLoading">
+            {{ (sandboxLoading ? 'AUTH.QUICK_TEST_LOADING' : 'AUTH.QUICK_TEST_BTN') | translate }}
+            <span aria-hidden="true">→</span>
+          </button>
+          <a routerLink="/auth/register" class="btn btn-ghost">
+            {{ 'LANDING.HERO.CTA_PRIMARY' | translate }}
+          </a>
+          <a [href]="invokOssUrl" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+            {{ 'LANDING.HERO.CTA_SECONDARY' | translate }}
+          </a>
+        </div>
+        <p class="hero-sandbox-error" *ngIf="sandboxError" role="alert">{{ sandboxError }}</p>
+
+        <ul class="hero-proof">
+          <li><span class="tick">✓</span>{{ 'LANDING.HERO.PROOF_1' | translate }}</li>
+          <li><span class="tick">✓</span>{{ 'LANDING.HERO.PROOF_2' | translate }}</li>
+          <li><span class="tick">✓</span>{{ 'LANDING.HERO.PROOF_3' | translate }}</li>
+        </ul>
+      </div>
+
+      <!-- Panel interactivo: Multi-API → Invok → 3 salidas -->
+      <div class="hero-panel" (mouseenter)="pauseHero(true)">
+        <div class="pipeline">
+          <div class="pipe-col">
+            <span class="pipe-label">{{ 'LANDING.HERO.PANEL.INPUT' | translate }}</span>
+            <div class="pipe-chip" *ngFor="let input of heroInputs; let i = index" [style.--d]="i">
+              <span class="chip-dot"></span>{{ input }}
+            </div>
+          </div>
+
+          <div class="pipe-wires" aria-hidden="true">
+            <span class="wire"></span><span class="wire"></span><span class="wire"></span>
+          </div>
+
+          <div class="pipe-core">
+            <span class="core-ring" aria-hidden="true"></span>
+            <strong>Invok</strong>
+            <small>{{ 'LANDING.HERO.PANEL.CORE' | translate }}</small>
+          </div>
+
+          <div class="pipe-wires out" aria-hidden="true">
+            <span class="wire"></span><span class="wire"></span><span class="wire"></span>
+          </div>
+
+          <div class="pipe-col">
+            <span class="pipe-label">{{ 'LANDING.HERO.PANEL.OUTPUT' | translate }}</span>
+            <button
+              type="button"
+              class="pipe-chip out"
+              *ngFor="let out of heroOutputs; let i = index"
+              [class.active]="i === heroTab"
+              (click)="selectHeroTab(i)">
+              {{ out.label }}
+            </button>
+          </div>
+        </div>
+
+        <div class="code-window">
+          <div class="code-tabs" role="tablist" [attr.aria-label]="'LANDING.HERO.PANEL.TABS' | translate">
+            <button
+              type="button"
+              role="tab"
+              *ngFor="let out of heroOutputs; let i = index"
+              [id]="'hero-tab-' + out.id"
+              [attr.aria-selected]="i === heroTab"
+              [attr.aria-controls]="'hero-panel-' + out.id"
+              [class.active]="i === heroTab"
+              (click)="selectHeroTab(i)">
+              <span class="tab-index">0{{ i + 1 }}</span>{{ out.label }}
+            </button>
+          </div>
+          <div class="code-meta">
+            <span class="code-file">{{ currentHeroOutput.file }}</span>
+            <button type="button" class="copy-btn" (click)="copyHeroCode()">
+              {{ (heroCopied ? 'LANDING.COMMON.COPIED' : 'LANDING.COMMON.COPY') | translate }}
+            </button>
+          </div>
+          <pre
+            class="code-body"
+            role="tabpanel"
+            [id]="'hero-panel-' + currentHeroOutput.id"
+            [attr.aria-labelledby]="'hero-tab-' + currentHeroOutput.id"
+            [class.shell]="currentHeroOutput.lang === 'shell'"><code>{{ currentHeroOutput.code }}</code></pre>
+          <div class="code-foot">
+            <span class="secret-badge">🔒 {{ 'LANDING.HERO.PANEL.FOOT_' + currentHeroOutput.id.toUpperCase() | translate }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats-band" aria-label="Invok metrics">
+    <div class="section-wrap stats-grid">
+      <article class="stat reveal" *ngFor="let stat of stats; let i = index">
+        <div class="stat-value">{{ stat.prefix }}{{ statValues[i] }}{{ stat.suffix }}</div>
+        <p class="stat-label">{{ stat.labelKey | translate }}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ 2. TOON ============ -->
+  <section class="block" id="toon">
+    <div class="section-wrap">
+      <header class="section-head reveal">
+        <p class="section-label">{{ 'LANDING.TOON.LABEL' | translate }}</p>
+        <h2>{{ 'LANDING.TOON.TITLE' | translate }}</h2>
+        <p class="section-desc">{{ 'LANDING.TOON.SUBTITLE' | translate }}</p>
+      </header>
+
+      <div class="toon-toolbar reveal">
+        <div class="seg" role="tablist" [attr.aria-label]="'LANDING.TOON.SAMPLES' | translate">
+          <button
+            type="button"
+            role="tab"
+            *ngFor="let s of toonSamples; let i = index"
+            [attr.aria-selected]="i === toonIndex"
+            [class.active]="i === toonIndex"
+            (click)="selectSample(i)">
+            {{ s.label }}
+          </button>
+        </div>
+        <div class="seg seg-sm" role="group" [attr.aria-label]="'LANDING.TOON.FORMAT' | translate">
+          <button type="button" [class.active]="!minifiedJson" [attr.aria-pressed]="!minifiedJson" (click)="setMinified(false)">{{ 'LANDING.TOON.PRETTY' | translate }}</button>
+          <button type="button" [class.active]="minifiedJson" [attr.aria-pressed]="minifiedJson" (click)="setMinified(true)">{{ 'LANDING.TOON.MINIFIED' | translate }}</button>
+        </div>
+      </div>
+
+      <div class="toon-compare reveal">
+        <article class="cmp-pane bad">
+          <header>
+            <div>
+              <span class="pane-title">{{ 'LANDING.TOON.RAW' | translate }}</span>
+              <span class="pane-endpoint">{{ currentSample.endpoint }}</span>
+            </div>
+            <div class="pane-metrics">
+              <span class="metric red">{{ comparison.jsonTokens | number }} <small>{{ 'LANDING.TOON.EST_TOKENS' | translate }}</small></span>
+              <span class="metric dim">{{ comparison.jsonChars | number }} <small>chars</small></span>
+            </div>
+          </header>
+          <pre class="code-body" [class.wrap]="minifiedJson"><code>{{ comparison.json }}</code></pre>
+        </article>
+
+        <div class="cmp-arrow" aria-hidden="true">
+          <span>TOON</span>
+          <i>→</i>
+        </div>
+
+        <article class="cmp-pane good">
+          <header>
+            <div>
+              <span class="pane-title">{{ 'LANDING.TOON.OUTPUT' | translate }}</span>
+              <span class="pane-endpoint">Sanitized → LLM context</span>
+            </div>
+            <div class="pane-metrics">
+              <span class="metric green">{{ comparison.toonTokens | number }} <small>{{ 'LANDING.TOON.EST_TOKENS' | translate }}</small></span>
+              <span class="metric dim">{{ comparison.toonChars | number }} <small>chars</small></span>
+            </div>
+          </header>
+          <pre class="code-body toon"><code>{{ comparison.toon }}</code></pre>
+          <div class="saving-badges">
+            <span class="saving-badge">−{{ comparison.savingPct }}% tokens</span>
+            <span class="saving-badge alt">≈ −{{ prefillSavingPct }}% {{ 'LANDING.TOON.PREFILL' | translate }}</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- ROI -->
+      <div class="roi reveal">
+        <div class="roi-controls">
+          <div class="roi-field">
+            <span class="roi-label">{{ 'LANDING.TOON.ROI.CALLS' | translate }}</span>
+            <div class="seg seg-sm">
+              <button type="button" *ngFor="let c of callOptions" [class.active]="c === callsPerDay" [attr.aria-pressed]="c === callsPerDay" (click)="callsPerDay = c">{{ formatCompact(c) }}</button>
+            </div>
+          </div>
+          <div class="roi-field">
+            <span class="roi-label">{{ 'LANDING.TOON.ROI.PRICE' | translate }}</span>
+            <div class="seg seg-sm">
+              <button type="button" *ngFor="let p of priceOptions" [class.active]="p === pricePerMillion" [attr.aria-pressed]="p === pricePerMillion" (click)="pricePerMillion = p">{{ '$' + p }}</button>
+            </div>
+          </div>
+        </div>
+        <div class="roi-results" aria-live="polite">
+          <div class="roi-result">
+            <span class="roi-num">{{ tokensSavedPerCall | number }}</span>
+            <span class="roi-cap">{{ 'LANDING.TOON.ROI.PER_CALL' | translate }}</span>
+          </div>
+          <div class="roi-result">
+            <span class="roi-num">{{ formatCompact(monthlyTokensSaved) }}</span>
+            <span class="roi-cap">{{ 'LANDING.TOON.ROI.PER_MONTH' | translate }}</span>
+          </div>
+          <div class="roi-result hl">
+            <span class="roi-num">{{ formatUsd(monthlyUsdSaved) }}</span>
+            <span class="roi-cap">{{ 'LANDING.TOON.ROI.USD' | translate }}</span>
+          </div>
+        </div>
+        <p class="fineprint">{{ 'LANDING.TOON.ROI.NOTE' | translate }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3. DISTRIBUTE ============ -->
+  <section class="block alt" id="distribute">
+    <div class="section-wrap">
+      <header class="section-head reveal">
+        <p class="section-label">{{ 'LANDING.DISTRIBUTE.LABEL' | translate }}</p>
+        <h2>{{ 'LANDING.DISTRIBUTE.TITLE' | translate }}</h2>
+        <p class="section-desc">{{ 'LANDING.DISTRIBUTE.SUBTITLE' | translate }}</p>
+      </header>
+
+      <div class="dist-flow reveal">
+        <div class="dist-node src">
+          <span class="node-step">01</span>
+          <h3>{{ 'LANDING.DISTRIBUTE.FLOW.SOURCE.TITLE' | translate }}</h3>
+          <p>{{ 'LANDING.DISTRIBUTE.FLOW.SOURCE.DESC' | translate }}</p>
+          <code class="mini">Odoo · SAP · REST · JSON-RPC · OpenAPI</code>
+        </div>
+
+        <div class="dist-link" aria-hidden="true"><span></span></div>
+
+        <div class="dist-node vault">
+          <span class="node-step">02</span>
+          <h3>{{ 'LANDING.DISTRIBUTE.FLOW.VAULT.TITLE' | translate }}</h3>
+          <p>{{ 'LANDING.DISTRIBUTE.FLOW.VAULT.DESC' | translate }}</p>
+          <code class="mini">apiKeyValue: ENC(•••••••••)</code>
+        </div>
+
+        <div class="dist-link" aria-hidden="true"><span></span></div>
+
+        <div class="dist-outs">
+          <span class="node-step">03</span>
+          <div class="dist-out">
+            <span class="out-ico">&#123; &#125;</span>
+            <div>
+              <h4>{{ 'LANDING.DISTRIBUTE.FLOW.RECIPE.TITLE' | translate }}</h4>
+              <p>{{ 'LANDING.DISTRIBUTE.FLOW.RECIPE.DESC' | translate }}</p>
+            </div>
+          </div>
+          <div class="dist-out">
+            <span class="out-ico">CLI</span>
+            <div>
+              <h4>{{ 'LANDING.DISTRIBUTE.FLOW.BINARY.TITLE' | translate }}</h4>
+              <p>{{ 'LANDING.DISTRIBUTE.FLOW.BINARY.DESC' | translate }}</p>
+            </div>
+          </div>
+          <div class="dist-out">
+            <span class="out-ico">n8n</span>
+            <div>
+              <h4>{{ 'LANDING.DISTRIBUTE.FLOW.N8N.TITLE' | translate }}</h4>
+              <p>{{ 'LANDING.DISTRIBUTE.FLOW.N8N.DESC' | translate }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="persona-grid">
+        <article class="persona reveal">
+          <span class="persona-tag">{{ 'LANDING.DISTRIBUTE.COMPANY.TAG' | translate }}</span>
+          <h3>{{ 'LANDING.DISTRIBUTE.COMPANY.TITLE' | translate }}</h3>
+          <p>{{ 'LANDING.DISTRIBUTE.COMPANY.DESC' | translate }}</p>
+          <ul class="check-list">
+            <li>{{ 'LANDING.DISTRIBUTE.COMPANY.P1' | translate }}</li>
+            <li>{{ 'LANDING.DISTRIBUTE.COMPANY.P2' | translate }}</li>
+            <li>{{ 'LANDING.DISTRIBUTE.COMPANY.P3' | translate }}</li>
+          </ul>
+        </article>
+        <article class="persona reveal">
+          <span class="persona-tag">{{ 'LANDING.DISTRIBUTE.AGENCY.TAG' | translate }}</span>
+          <h3>{{ 'LANDING.DISTRIBUTE.AGENCY.TITLE' | translate }}</h3>
+          <p>{{ 'LANDING.DISTRIBUTE.AGENCY.DESC' | translate }}</p>
+          <ul class="check-list">
+            <li>{{ 'LANDING.DISTRIBUTE.AGENCY.P1' | translate }}</li>
+            <li>{{ 'LANDING.DISTRIBUTE.AGENCY.P2' | translate }}</li>
+            <li>{{ 'LANDING.DISTRIBUTE.AGENCY.P3' | translate }}</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="zero-leak reveal">
+        <span class="zl-ico" aria-hidden="true">⛨</span>
+        <p>{{ 'LANDING.DISTRIBUTE.ZERO_LEAK' | translate }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOW IT WORKS (5 STEPS) ============ -->
+  <section class="block" id="how">
+    <div class="section-wrap">
+      <header class="section-head reveal">
+        <p class="section-label">{{ 'LANDING.HOW.LABEL' | translate }}</p>
+        <h2>{{ 'LANDING.HOW.TITLE' | translate }}</h2>
+        <p class="section-desc">{{ 'LANDING.HOW.SUBTITLE' | translate }}</p>
+      </header>
+
+      <ol class="how-grid">
+        <li class="how-step reveal" *ngFor="let step of howSteps">
+          <span class="how-num">0{{ step }}</span>
+          <h3>{{ 'LANDING.HOW.STEPS.S' + step + '.TITLE' | translate }}</h3>
+          <p>{{ 'LANDING.HOW.STEPS.S' + step + '.DESC' | translate }}</p>
+        </li>
+      </ol>
+
+      <p class="how-autonomous reveal">{{ 'LANDING.HOW.AUTONOMOUS' | translate }}</p>
+    </div>
+  </section>
+
+  <!-- ============ 4. BENTO ============ -->
+  <section class="block" id="platform">
+    <div class="section-wrap">
+      <header class="section-head reveal">
+        <p class="section-label">{{ 'LANDING.BENTO.LABEL' | translate }}</p>
+        <h2>{{ 'LANDING.BENTO.TITLE' | translate }}</h2>
+        <p class="section-desc">{{ 'LANDING.BENTO.SUBTITLE' | translate }}</p>
+      </header>
+
+      <div class="bento">
+        <article
+          *ngFor="let card of bentoCards"
+          class="bento-card reveal"
+          [ngClass]="'size-' + card.size + ' key-' + card.key.toLowerCase()">
+          <div class="bento-ico" aria-hidden="true">{{ card.icon }}</div>
+          <h3>{{ 'LANDING.BENTO.CARDS.' + card.key + '.TITLE' | translate }}</h3>
+          <p>{{ 'LANDING.BENTO.CARDS.' + card.key + '.DESC' | translate }}</p>
+
+          <pre class="bento-code" *ngIf="card.key === 'ERP'"><code><span class="c-dim">// HTTP 200 OK — but the session is dead</span>
+<span class="c-k">"error"</span>: &#123; <span class="c-k">"message"</span>: <span class="c-s">"Odoo Session Expired"</span> &#125;
+<span class="c-ok">↻ invok</span> keyword match → re-login → retry  <span class="c-ok">✓ 200</span>
+<span class="c-ok">✂ invok</span> pruned 4 null params before write</code></pre>
+
+          <ul class="bento-list" *ngIf="card.key === 'SECURITY'">
+            <li><span>AES</span>{{ 'LANDING.BENTO.CARDS.SECURITY.L1' | translate }}</li>
+            <li><span>SSRF</span>{{ 'LANDING.BENTO.CARDS.SECURITY.L2' | translate }}</li>
+            <li><span>EGRESS</span>{{ 'LANDING.BENTO.CARDS.SECURITY.L3' | translate }}</li>
+            <li><span>PI</span>{{ 'LANDING.BENTO.CARDS.SECURITY.L4' | translate }}</li>
+            <li><span>TENANT</span>{{ 'LANDING.BENTO.CARDS.SECURITY.L5' | translate }}</li>
+          </ul>
+
+          <div class="bento-tags">
+            <span *ngFor="let tag of card.tags">{{ tag }}</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5. USE CASES ============ -->
+  <section class="block alt" id="use-cases">
+    <div class="section-wrap">
+      <header class="section-head reveal">
+        <p class="section-label">{{ 'LANDING.USE_CASES.LABEL' | translate }}</p>
+        <h2>{{ 'LANDING.USE_CASES.TITLE' | translate }}</h2>
+        <p class="section-desc">{{ 'LANDING.USE_CASES.SUBTITLE' | translate }}</p>
+      </header>
+
+      <div class="combo-grid">
+        <article class="combo reveal" *ngFor="let combo of combos; let i = index">
+          <div class="combo-head">
+            <span class="combo-num">0{{ i + 1 }}</span>
+            <span class="combo-tools">1 MCP endpoint</span>
+          </div>
+          <h3>{{ 'LANDING.USE_CASES.COMBOS.' + combo.key + '.TITLE' | translate }}</h3>
+          <div class="combo-stack">
+            <ng-container *ngFor="let s of combo.stack; let last = last">
+              <span class="stack-chip">{{ s }}</span><span class="stack-plus" *ngIf="!last">+</span>
+            </ng-container>
+          </div>
+          <dl class="combo-dl">
+            <dt>{{ 'LANDING.USE_CASES.PROBLEM' | translate }}</dt>
+            <dd>{{ 'LANDING.USE_CASES.COMBOS.' + combo.key + '.PROBLEM' | translate }}</dd>
+            <dt>{{ 'LANDING.USE_CASES.SOLUTION' | translate }}</dt>
+            <dd>{{ 'LANDING.USE_CASES.COMBOS.' + combo.key + '.SOLUTION' | translate }}</dd>
+          </dl>
+          <p class="combo-outcome">{{ 'LANDING.USE_CASES.COMBOS.' + combo.key + '.OUTCOME' | translate }}</p>
+        </article>
+      </div>
+
+      <p class="combo-closing reveal">{{ 'LANDING.USE_CASES.CLOSING' | translate }}</p>
+
+      <div class="proof-strip reveal">
+        <p class="proof-title">{{ 'LANDING.USE_CASES.VIDEOS.TITLE' | translate }}</p>
+        <div class="proof-videos">
+          <a
+            *ngFor="let v of proofVideos"
+            class="proof-video"
+            [href]="youtubeUrl(v.id)"
+            target="_blank"
+            rel="noopener noreferrer">
+            <img [src]="thumbnailUrl(v.id)" [alt]="v.titleKey | translate" loading="lazy" width="480" height="360" />
+            <span class="play" aria-hidden="true">▶</span>
+            <span class="proof-cap">{{ v.titleKey | translate }}</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bloque de honestidad -->
+      <div class="honesty-block reveal">
+        <h3>{{ 'LANDING.HONESTY.TITLE' | translate }}</h3>
+        <div class="honesty-grid">
+          <article class="honesty-card no">
+            <span class="honesty-tag">{{ 'LANDING.HONESTY.NO.TAG' | translate }}</span>
+            <p>{{ 'LANDING.HONESTY.NO.DESC' | translate }}</p>
+          </article>
+          <article class="honesty-card yes">
+            <span class="honesty-tag">{{ 'LANDING.HONESTY.YES.TAG' | translate }}</span>
+            <p>{{ 'LANDING.HONESTY.YES.DESC' | translate }}</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CTA FINAL ============ -->
+  <section class="final-cta">
+    <div class="section-wrap final-inner reveal">
+      <h2>{{ 'LANDING.CTA.TITLE' | translate }}</h2>
+      <p>{{ 'LANDING.CTA.SUBTITLE' | translate }}</p>
+      <div class="hero-actions center">
+        <a routerLink="/auth/register" class="btn btn-primary">{{ 'LANDING.CTA.PRIMARY' | translate }}</a>
+        <a [href]="invokOssUrl" class="btn btn-ghost" target="_blank" rel="noopener noreferrer">{{ 'LANDING.CTA.SECONDARY' | translate }}</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="section-wrap footer-inner">
+      <div class="footer-brand">
+        <span class="nav-logo static"><span class="logo-mark" aria-hidden="true"></span>Inv<span>ok</span></span>
+        <p>{{ 'LANDING.FOOTER.TEXT' | translate }}</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a [href]="invokOssUrl" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="/llms.txt">llms.txt</a>
+        <a routerLink="/auth/login">{{ 'LANDING.NAV.LOGIN' | translate }}</a>
+        <a routerLink="/auth/register">{{ 'LANDING.NAV.DEMO' | translate }}</a>
+      </nav>
+    </div>
+  </footer>
+</div>

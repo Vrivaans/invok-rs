@@ -1,0 +1,9 @@
+/target
+.env
+/frontend/node_modules
+/frontend/.angular
+/frontend/dist
+*.log
+playwright-report/
+test-results/
+.DS_Store

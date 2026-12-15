@@ -1,0 +1,135 @@
+<div class="container">
+    <header>
+        <h1>{{ 'ANALYTICS.TITLE' | translate }}</h1>
+        <p>{{ 'ANALYTICS.SUBTITLE' | translate }}</p>
+    </header>
+
+    <main>
+        <!-- Alerts -->
+        <div *ngIf="error" class="alert error">{{ error }}</div>
+
+        <div *ngIf="isLoading && !summary" class="loading-state">
+            {{ 'ANALYTICS.LOADING' | translate }}
+        </div>
+
+        <!-- Summary Cards -->
+         <div class="summary-grid" *ngIf="summary">
+             <div class="card metric-card">
+                 <h3>{{ 'ANALYTICS.TOTAL_EXECUTIONS' | translate }}</h3>
+                 <div class="metric-value">{{ summary.totalExecutions }}</div>
+             </div>
+ 
+             <div class="card metric-card">
+                 <h3>{{ 'ANALYTICS.SUCCESSFUL' | translate }}</h3>
+                 <div class="metric-value success">{{ summary.successfulExecutions }}</div>
+             </div>
+ 
+             <div class="card metric-card">
+                 <h3>{{ 'ANALYTICS.SUCCESS_RATE' | translate }}</h3>
+                 <div class="metric-value" [class.warning]="summary.successRatePercentage < 80"
+                     [class.success]="summary.successRatePercentage >= 80">
+                     {{ summary.successRatePercentage | number:'1.0-1' }}%
+                 </div>
+             </div>
+ 
+             <div class="card metric-card">
+                 <h3>{{ 'ANALYTICS.AVG_LATENCY' | translate }}</h3>
+                 <div class="metric-value">{{ summary.averageLatencyMs | number:'1.0-0' }} ms</div>
+             </div>
+
+             <div class="card metric-card">
+                 <h3>{{ 'ANALYTICS.TOON_SAVINGS' | translate }}</h3>
+                 <div class="metric-value success">
+                     {{ (summary.toonSavingsPercentage ?? 0) | number:'1.0-1' }}%
+                 </div>
+                 <div class="metric-sub" *ngIf="(summary.savedChars ?? 0) > 0">
+                     {{ 'ANALYTICS.SAVED_CHARS_HINT' | translate : { saved: (summary.savedChars | number), raw: (summary.totalRawChars | number) } }}
+                 </div>
+             </div>
+         </div>
+
+        <!-- Logs Table -->
+        <div class="card logs-card" *ngIf="!isLoading || logs.length > 0">
+            <div class="card-header">
+                <h2>{{ 'ANALYTICS.HISTORY_TITLE' | translate }}</h2>
+                <span class="badge">{{ 'ANALYTICS.RECORDS_COUNT' | translate : { count: totalElements } }}</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="logs-table">
+                    <thead>
+                        <tr>
+                            <th>{{ 'ANALYTICS.TABLE_DATE' | translate }}</th>
+                            <th>{{ 'ANALYTICS.TABLE_TOOL' | translate }}</th>
+                            <th>{{ 'ANALYTICS.TABLE_STATUS' | translate }}</th>
+                            <th>{{ 'ANALYTICS.TABLE_LATENCY' | translate }}</th>
+                            <th>{{ 'ANALYTICS.TABLE_PAYLOADS' | translate }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let log of logs">
+                            <td class="col-date">{{ log.executedAt | date:'short' }}</td>
+                            <td class="col-tool"><strong>{{ log.toolName }}</strong></td>
+                            <td class="col-status">
+                                <span class="status-tag" [class.success]="log.success" [class.error]="!log.success">
+                                    {{ (log.success ? 'ANALYTICS.STATUS_SUCCESS' : 'ANALYTICS.STATUS_ERROR') | translate }}
+                                </span>
+                            </td>
+                            <td class="col-latency">{{ log.executionTimeMs }} ms</td>
+                            <td class="col-payloads">
+                                <button class="btn-link" (click)="openLogDetails(log)">▶ {{ 'ANALYTICS.VIEW_DETAILS' | translate }}</button>
+                            </td>
+                        </tr>
+                        <tr *ngIf="logs.length === 0">
+                            <td colspan="5" class="empty-state">{{ 'ANALYTICS.EMPTY_LOGS' | translate }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" *ngIf="totalPages > 1">
+                <button class="btn ghost" [disabled]="currentPage === 0" (click)="prevPage()">Anterior</button>
+                <span>{{ 'ANALYTICS.PAGINATION_PAGE' | translate : { current: currentPage + 1, total: totalPages } }}</span>
+                <button class="btn ghost" [disabled]="currentPage >= totalPages - 1"
+                    (click)="nextPage()">Siguiente</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Log Details Modal -->
+    <div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+        <div class="modal-content large" (click)="$event.stopPropagation()">
+            <div class="modal-header">
+                <h3>{{ 'ANALYTICS.MODAL_DETAILS_TITLE' | translate : { tool: selectedLog?.toolName } }}</h3>
+                <button class="close-btn" (click)="closeModal()">✕</button>
+            </div>
+
+            <div class="modal-body" *ngIf="selectedLog">
+                <div *ngIf="!selectedLog.success" class="error-banner">
+                    <h4>{{ 'ANALYTICS.ERROR_BANNER_TITLE' | translate }}</h4>
+                    <pre>{{ selectedLog.errorMessage }}</pre>
+                </div>
+
+                <div class="payload-box">
+                    <h4>{{ 'ANALYTICS.REQUEST_PAYLOAD' | translate }}</h4>
+                    <pre><code>{{ formatPayload(selectedLog.requestPayload || '') }}</code></pre>
+                </div>
+
+                <div class="payload-box">
+                    <h4>{{ 'ANALYTICS.RESPONSE_PAYLOAD' | translate }}
+                        <span class="size-pill" *ngIf="selectedLog.rawResponseSize !== null && selectedLog.rawResponseSize !== undefined">({{ selectedLog.rawResponseSize | number }} chars)</span>
+                    </h4>
+                    <pre><code>{{ formatPayload(selectedLog.responsePayload || '') }}</code></pre>
+                </div>
+
+                <div class="payload-box payload-box--toon" *ngIf="selectedLog.toonResponsePayload">
+                    <h4>{{ 'ANALYTICS.TOON_PAYLOAD' | translate }}
+                        <span class="size-pill size-pill--toon" *ngIf="selectedLog.toonResponseSize !== null && selectedLog.toonResponseSize !== undefined">({{ selectedLog.toonResponseSize | number }} chars)</span>
+                    </h4>
+                    <pre><code>{{ selectedLog.toonResponsePayload }}</code></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
