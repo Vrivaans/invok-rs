@@ -1,0 +1,132 @@
+[
+  {
+    "name": "Open-Meteo Forecast",
+    "code": "open-meteo-forecast",
+    "baseUrl": "https://api.open-meteo.com",
+    "authenticationType": "NONE",
+    "apiKeyLocation": "NONE",
+    "apiKeyName": "",
+    "apiKeyValue": "",
+    "isDynamicAuth": false,
+    "customHeaders": {
+      "Accept": "application/json",
+      "User-Agent": "Invok/1.0"
+    },
+    "tools": [
+      {
+        "name": "Get Forecast",
+        "code": "open-meteo-get-forecast",
+        "description": "Obtiene el pronóstico del tiempo por coordenadas (latitud y longitud) con variables actuales, horarias y diarias.",
+        "endpointPath": "/v1/forecast",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": [
+          {
+            "name": "latitude",
+            "type": "NUMBER",
+            "description": "Latitud en coordenadas geográficas WGS84 (ej. 52.52 para Berlín, -34.60 para Buenos Aires).",
+            "required": true,
+            "defaultValue": "52.52"
+          },
+          {
+            "name": "longitude",
+            "type": "NUMBER",
+            "description": "Longitud en coordenadas geográficas WGS84 (ej. 13.41 para Berlín, -58.38 para Buenos Aires).",
+            "required": true,
+            "defaultValue": "13.41"
+          },
+          {
+            "name": "current",
+            "type": "STRING",
+            "description": "Variables de condiciones actuales separadas por coma (ej. temperature_2m,relative_humidity_2m,wind_speed_10m).",
+            "required": false,
+            "defaultValue": "temperature_2m,wind_speed_10m"
+          },
+          {
+            "name": "hourly",
+            "type": "STRING",
+            "description": "Variables horarias del pronóstico separadas por coma (ej. temperature_2m,relative_humidity_2m,precipitation).",
+            "required": false,
+            "defaultValue": "temperature_2m,relative_humidity_2m"
+          },
+          {
+            "name": "daily",
+            "type": "STRING",
+            "description": "Variables diarias del pronóstico separadas por coma (ej. temperature_2m_max,temperature_2m_min,sunrise,sunset).",
+            "required": false
+          },
+          {
+            "name": "timezone",
+            "type": "STRING",
+            "description": "Zona horaria para formatear los tiempos (ej. UTC, auto, America/New_York).",
+            "required": false,
+            "defaultValue": "auto"
+          },
+          {
+            "name": "forecast_days",
+            "type": "NUMBER",
+            "description": "Número de días de pronóstico a retornar (1-16).",
+            "required": false,
+            "defaultValue": "7"
+          },
+          {
+            "name": "past_days",
+            "type": "NUMBER",
+            "description": "Número de días históricos pasados a incluir (0-2).",
+            "required": false,
+            "defaultValue": "0"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "Open-Meteo Geocoding",
+    "code": "open-meteo-geocoding",
+    "baseUrl": "https://geocoding-api.open-meteo.com",
+    "authenticationType": "NONE",
+    "apiKeyLocation": "NONE",
+    "apiKeyName": "",
+    "apiKeyValue": "",
+    "isDynamicAuth": false,
+    "customHeaders": {
+      "Accept": "application/json",
+      "User-Agent": "Invok/1.0"
+    },
+    "tools": [
+      {
+        "name": "Search City Coordinates",
+        "code": "open-meteo-geocode-city",
+        "description": "Busca las coordenadas (latitud y longitud) de una ciudad o ubicación por su nombre o código postal.",
+        "endpointPath": "/v1/search",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": [
+          {
+            "name": "name",
+            "type": "STRING",
+            "description": "El nombre de la ciudad o lugar a buscar (mínimo 2 caracteres para coincidencia exacta, 3+ para fuzzy search).",
+            "required": true,
+            "defaultValue": "Madrid"
+          },
+          {
+            "name": "count",
+            "type": "NUMBER",
+            "description": "Número máximo de resultados a retornar (1-100, por defecto 10).",
+            "required": false,
+            "defaultValue": "10"
+          },
+          {
+            "name": "language",
+            "type": "STRING",
+            "description": "Idioma en el que retornar el nombre del lugar (ej. es, en, de).",
+            "required": false,
+            "defaultValue": "es"
+          }
+        ]
+      }
+    ]
+  }
+]

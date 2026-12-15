@@ -1,0 +1,106 @@
+[
+  {
+    "name": "CubePath VPS + Status",
+    "code": "cubepath",
+    "baseUrl": "https://api.cubepath.com",
+    "authenticationType": "API_KEY",
+    "apiKeyLocation": "HEADER",
+    "apiKeyName": "X-API-Key",
+    "apiKeyValue": "<YOUR_API_KEY>",
+    "customHeaders": {
+      "Accept": "application/json",
+      "Content-Type": "application/json",
+      "User-Agent": "Invok/1.0"
+    },
+    "tools": [
+      {
+        "name": "CubePath - List all VPS servers",
+        "code": "cubepath-vps-list",
+        "description": "Lista todos los servidores VPS del tenant autenticado.",
+        "endpointPath": "/vps/",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": []
+      },
+      {
+        "name": "CubePath - View server metrics",
+        "code": "cubepath-vps-metrics",
+        "description": "Consulta métricas del VPS, con filtro opcional por métrica y rango temporal.",
+        "endpointPath": "/vps/{vps_id}/metrics",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": [
+          {
+            "name": "vps_id",
+            "type": "NUMBER",
+            "description": "ID del VPS.",
+            "required": true
+          },
+          {
+            "name": "metrics",
+            "type": "STRING",
+            "description": "Lista separada por comas (opcional). Ej: cpu,ram,disk",
+            "required": false
+          },
+          {
+            "name": "time_range",
+            "type": "STRING",
+            "description": "Rango temporal, ej: 1h, 24h, 7d.",
+            "required": false,
+            "defaultValue": "1h"
+          }
+        ]
+      },
+      {
+        "name": "CubePath - List all projects",
+        "code": "cubepath-projects-list",
+        "description": "Lista todos los proyectos disponibles.",
+        "endpointPath": "/projects/",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": []
+      },
+      {
+        "name": "CubePath - Get incidents",
+        "code": "cubepath-status-incidents",
+        "description": "Obtiene los incidentes publicados en el endpoint de status de CubePath.",
+        "endpointPath": "/status/incidents",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": []
+      },
+      {
+        "name": "CubePath - Get maintenances",
+        "code": "cubepath-status-maintenances",
+        "description": "Obtiene mantenimientos programados o históricos.",
+        "endpointPath": "/status/maintenances",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": [
+          {
+            "name": "hide_ended",
+            "type": "BOOLEAN",
+            "description": "Si true, oculta mantenimientos ya finalizados.",
+            "required": false,
+            "defaultValue": "false"
+          }
+        ]
+      },
+      {
+        "name": "List VPS plans",
+        "code": "cubepath-list-vps-plans",
+        "description": "Obtiene los planes de VPS disponibles en CubePath.",
+        "endpointPath": "/vps/plans",
+        "httpMethod": "GET",
+        "enabled": true,
+        "isExportable": true,
+        "parameters": []
+      }
+    ]
+  }
+]
