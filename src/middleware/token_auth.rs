@@ -25,7 +25,10 @@ pub async fn token_or_frontend_key_middleware(
     // Only GET /mcp/tools/list (frontend connectivity indicator) accepts the dynamic
     // INVOK_API_KEY cookie. POST /mcp (harness MCP Streamable HTTP), POST /mcp/tools/call,
     // and /api/v1/* (recipes/execute for n8n/intermediaries) strictly require X-Invok-Token.
-    let allow_frontend_cookie = path == "/mcp/tools/list" && *method == axum::http::Method::GET;
+    let allow_frontend_cookie = crate::security_policy::allows_frontend_api_key_cookie(
+        path,
+        *method == axum::http::Method::GET,
+    );
 
     if allow_frontend_cookie {
         if let Some(cookie) = jar.get(API_KEY_COOKIE_NAME) {

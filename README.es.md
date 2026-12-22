@@ -283,9 +283,16 @@ Ejecutar dentro de `invok-rs/`:
 ```bash
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
-cargo test
+cargo test          # tests unitarios + tests basados en propiedades (proptest)
+cargo kani          # pruebas formales (security_policy + ssrf)
 cargo build --release
 ```
+
+### Verificación formal y property testing
+
+- **Kani (`#[kani::proof]`)**: demuestra exhaustivamente el núcleo puro *Zero-Trust* en [`src/security_policy.rs`](src/security_policy.rs) (aislamiento de rutas y credenciales, scopes de tokens, `invok_import_recipe` fail-closed y límites de cuota sin overflow) y [`src/util/ssrf.rs`](src/util/ssrf.rs) (todo el espacio IPv4/IPv6 privado, reservado, mapeado/NAT64 y metadata cloud). Instalación única: `cargo install --locked kani-verifier && cargo kani setup`.
+- **Proptest (`tests/property_tests.rs`)**: prueba con entradas aleatorias el escape JSON de templates, serialización TOON, resistencia a escape de etiquetas `<UntrustedExternalContent>`, validación SSRF, cifrado AES-256-GCM y el parser YAML.
+- **CI**: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta `rust-ci` y `kani-formal-verification` en cada push/PR.
 
 *(En entornos sin acceso directo a crates.io, agregar `--offline` a `cargo clippy`, `cargo test` y `cargo build`.)*
 

@@ -29,5 +29,6 @@ This directory contains the **Rust (Tokio + Axum + SQLx + Reqwest)** implementat
 6. **Verification Gate**: Before finishing any change, run inside `invok-rs/`:
    - `cargo fmt --check`
    - `cargo clippy --all-targets -- -D warnings`
-   - `cargo test`
-   - Verify zero legacy brand strings in `src/`, `Cargo.toml`, `schema.sql`, `.env.example`, `AGENTS.md`, `GOAL.md`, `README.md`, `README.es.md`
+   - `cargo test` (includes `tests/property_tests.rs` `proptest` suites)
+   - `cargo kani` (when touching `src/security_policy.rs` or `src/util/ssrf.rs`)
+   - Verify zero legacy brand strings in `src/`, `tests/`, `Cargo.toml`, `schema.sql`, `.env.example`, `AGENTS.md`, `GOAL.md`, `README.md`, `README.es.md`, `.github/workflows/ci.yml`

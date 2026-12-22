@@ -2,90 +2,107 @@ use regex::Regex;
 use serde_json::{Map, Value};
 use std::sync::LazyLock;
 
-static UNQUOTED_PLACEHOLDER_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#"\{\{([^}]+)\}\}"#).unwrap());
-static EXACT_PLACEHOLDER_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r"^\{\{.*\}\}$").unwrap());
+static TEMPLATE_PLACEHOLDER_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"\{\{([^{}]+)\}\}"#).unwrap());
 static FALLBACK_QUOTED_RE: LazyLock<Regex> =
-    LazyLock::new(|| Regex::new(r#""\{\{.*?\}\}""#).unwrap());
-static FALLBACK_BARE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\{\{.*?\}\}").unwrap());
+    LazyLock::new(|| Regex::new(r#""\{\{[^{}]*\}\}""#).unwrap());
+static FALLBACK_BARE_RE: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\{\{[^{}]*\}\}").unwrap());
 
 /// Interpolates `{{paramName}}` placeholders in `bodyPayloadTemplate` and cleans
 /// unresolved optional placeholders from the resulting JSON payload.
+///
+/// Uses a single-pass scan over the template so user-supplied values containing
+/// `{{`, `}}`, or `{{otherParam}}` are never re-interpreted as placeholders and
+/// cannot corrupt the surrounding JSON structure.
 pub fn interpolate_body_template(template: &str, params: &Map<String, Value>) -> String {
-    let mut result = template.to_string();
+    // Use a collision-free sentinel derived from the template + params so user data
+    // containing literal `{{...}}` is never stripped or corrupted during cleanup.
+    let sentinel = build_sentinel(template, params);
+    let mut rendered = String::with_capacity(template.len());
+    let mut has_unresolved = false;
+    let mut last_end = 0;
 
-    for (key, value) in params {
-        if value.is_null() {
-            continue;
-        }
-        if let Value::String(s) = value {
-            if s.is_empty() {
-                continue;
+    for mat in TEMPLATE_PLACEHOLDER_RE.find_iter(template) {
+        let start = mat.start();
+        let end = mat.end();
+        let raw_match = mat.as_str();
+        let key = &raw_match[2..raw_match.len() - 2];
+
+        rendered.push_str(&template[last_end..start]);
+
+        let active_value = params.get(key).filter(|v| match v {
+            Value::Null => false,
+            Value::String(s) => !s.is_empty(),
+            _ => true,
+        });
+
+        if let Some(value) = active_value {
+            let replacement = match value {
+                Value::String(s) => {
+                    let json_str = serde_json::to_string(s).unwrap_or_else(|_| "\"\"".to_string());
+                    json_str[1..json_str.len() - 1].to_string()
+                }
+                other => serde_json::to_string(other).unwrap_or_default(),
+            };
+            rendered.push_str(&replacement);
+        } else {
+            has_unresolved = true;
+            let prev_is_quote = start > 0 && template.as_bytes()[start - 1] == b'"';
+            let next_is_quote = end < template.len() && template.as_bytes()[end] == b'"';
+            if prev_is_quote && next_is_quote {
+                rendered.push_str(&sentinel);
+            } else {
+                rendered.push('"');
+                rendered.push_str(&sentinel);
+                rendered.push('"');
             }
         }
+        last_end = end;
+    }
+    rendered.push_str(&template[last_end..]);
 
-        let placeholder = format!("{{{{{key}}}}}");
-        let replacement = match value {
-            Value::String(s) => s.replace('\\', "\\\\").replace('"', "\\\""),
-            other => serde_json::to_string(other).unwrap_or_default(),
-        };
-        result = result.replace(&placeholder, &replacement);
+    if !has_unresolved {
+        return rendered;
     }
 
-    if result.contains("{{") && result.contains("}}") {
-        result = clean_unresolved_placeholders(&result);
-    }
-
-    result
-}
-
-fn clean_unresolved_placeholders(raw: &str) -> String {
-    // Quote unquoted placeholders before parsing as JSON (without lookbehind, scan char by char)
-    let quoted = quote_unquoted_placeholders(raw);
-    if let Ok(mut tree) = serde_json::from_str::<Value>(&quoted) {
-        strip_placeholder_nodes(&mut tree);
+    if let Ok(mut tree) = serde_json::from_str::<Value>(&rendered) {
+        strip_sentinel_nodes(&mut tree, &sentinel);
         if let Ok(serialized) = serde_json::to_string(&tree) {
             return serialized;
         }
     }
 
-    let step1 = FALLBACK_QUOTED_RE.replace_all(raw, "null");
-    FALLBACK_BARE_RE.replace_all(&step1, "null").into_owned()
+    // Fallback for non-JSON templates: restore unresolved sentinels to null
+    let quoted_sentinel = format!("\"{sentinel}\"");
+    let step1 = rendered.replace(&quoted_sentinel, "null");
+    let step2 = step1.replace(&sentinel, "null");
+    let step3 = FALLBACK_QUOTED_RE.replace_all(&step2, "null");
+    FALLBACK_BARE_RE.replace_all(&step3, "null").into_owned()
 }
 
-fn quote_unquoted_placeholders(input: &str) -> String {
-    let mut out = String::with_capacity(input.len());
-    let mut last_end = 0;
-
-    for mat in UNQUOTED_PLACEHOLDER_RE.find_iter(input) {
-        let start = mat.start();
-        let end = mat.end();
-        out.push_str(&input[last_end..start]);
-
-        let prev_is_quote = start > 0 && input.as_bytes()[start - 1] == b'"';
-        let next_is_quote = end < input.len() && input.as_bytes()[end] == b'"';
-
-        if prev_is_quote && next_is_quote {
-            out.push_str(mat.as_str());
-        } else {
-            out.push('"');
-            out.push_str(mat.as_str());
-            out.push('"');
+fn build_sentinel(template: &str, params: &Map<String, Value>) -> String {
+    let mut counter: u64 = 0;
+    loop {
+        let candidate = format!("__INVOK_UNRESOLVED_PLACEHOLDER_{counter}__");
+        let in_template = template.contains(&candidate);
+        let in_params = params.values().any(|v| match v {
+            Value::String(s) => s.contains(&candidate),
+            other => other.to_string().contains(&candidate),
+        });
+        if !in_template && !in_params {
+            return candidate;
         }
-        last_end = end;
+        counter += 1;
     }
-    out.push_str(&input[last_end..]);
-    out
 }
 
-fn strip_placeholder_nodes(node: &mut Value) {
+fn strip_sentinel_nodes(node: &mut Value, sentinel: &str) {
     match node {
         Value::Object(map) => {
             let keys_to_remove: Vec<String> = map
                 .iter()
                 .filter_map(|(k, v)| match v {
-                    Value::String(s) if EXACT_PLACEHOLDER_RE.is_match(s) => Some(k.clone()),
+                    Value::String(s) if s == sentinel => Some(k.clone()),
                     _ => None,
                 })
                 .collect();
@@ -93,13 +110,13 @@ fn strip_placeholder_nodes(node: &mut Value) {
                 map.remove(&k);
             }
             for v in map.values_mut() {
-                strip_placeholder_nodes(v);
+                strip_sentinel_nodes(v, sentinel);
             }
         }
         Value::Array(arr) => {
-            arr.retain(|v| !matches!(v, Value::String(s) if EXACT_PLACEHOLDER_RE.is_match(s)));
+            arr.retain(|v| !matches!(v, Value::String(s) if s == sentinel));
             for v in arr.iter_mut() {
-                strip_placeholder_nodes(v);
+                strip_sentinel_nodes(v, sentinel);
             }
         }
         _ => {}
@@ -127,5 +144,24 @@ mod tests {
         assert!(parsed.get("opt").is_none());
         assert!(parsed.get("optNum").is_none());
         assert_eq!(parsed["items"], json!(["ok"]));
+    }
+
+    #[test]
+    fn escapes_multiline_and_control_characters_to_valid_json() {
+        let tpl = r#"{"description":"{{description}}","name":"{{name}}"}"#;
+        let mut params = Map::new();
+        params.insert(
+            "description".to_string(),
+            json!("Line 1\nLine 2\r\n\t\"Quoted\" \\path\u{0008}\u{000c}"),
+        );
+        params.insert("name".to_string(), json!("Odoo Task"));
+
+        let out = interpolate_body_template(tpl, &params);
+        let parsed: Value = serde_json::from_str(&out).expect("must be valid JSON");
+        assert_eq!(
+            parsed["description"],
+            "Line 1\nLine 2\r\n\t\"Quoted\" \\path\u{0008}\u{000c}"
+        );
+        assert_eq!(parsed["name"], "Odoo Task");
     }
 }

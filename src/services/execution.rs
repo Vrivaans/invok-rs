@@ -163,7 +163,11 @@ impl ToolExecutionService {
                     }
                 };
 
-                if !is_admin_token || !allow_llm_import {
+                if !crate::security_policy::allows_import_recipe_execution(
+                    scope.is_some(),
+                    is_admin_token,
+                    allow_llm_import,
+                ) {
                     tracing::warn!(
                         tenant_id = %tenant_id,
                         is_admin_token = is_admin_token,

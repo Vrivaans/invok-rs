@@ -105,14 +105,8 @@ impl SsrfValidator {
             )));
         }
 
-        if self.allow_private_networks
-            || self.is_host_allowlisted(host)
-            || self.is_ip_allowlisted(ip)
-        {
-            return Ok(());
-        }
-
-        if is_non_public_ip(ip) {
+        let is_allowlisted = self.is_host_allowlisted(host) || self.is_ip_allowlisted(ip);
+        if !check_ip_policy(ip, self.allow_private_networks, is_allowlisted) {
             return Err(AppError::SsrfBlocked(format!(
                 "SSRF blocked: private or internal IP address {ip} is not allowed"
             )));
@@ -219,6 +213,17 @@ pub fn is_blocked_metadata_hostname(host: &str) -> bool {
     METADATA_HOSTNAMES.iter().any(|m| *m == norm)
 }
 
+/// Pure IP allow/block policy suitable for exhaustive formal verification with Kani.
+pub fn check_ip_policy(ip: IpAddr, allow_private_networks: bool, is_allowlisted: bool) -> bool {
+    if is_always_blocked_metadata_ip(ip) {
+        return false;
+    }
+    if allow_private_networks || is_allowlisted {
+        return true;
+    }
+    !is_non_public_ip(ip)
+}
+
 fn is_always_blocked_metadata_ip(ip: IpAddr) -> bool {
     if let Some(v4) = unwrap_to_v4(ip) {
         let o = v4.octets();
@@ -277,8 +282,14 @@ fn is_non_public_v4(v4: Ipv4Addr) -> bool {
         || (o[0] == 100 && (o[1] & 0b1100_0000) == 64)
         // IETF protocol assignments 192.0.0.0/24
         || (o[0] == 192 && o[1] == 0 && o[2] == 0)
+        // Documentation TEST-NET-1 192.0.2.0/24
+        || (o[0] == 192 && o[1] == 0 && o[2] == 2)
         // Benchmarking 198.18.0.0/15
         || (o[0] == 198 && (o[1] == 18 || o[1] == 19))
+        // Documentation TEST-NET-2 198.51.100.0/24
+        || (o[0] == 198 && o[1] == 51 && o[2] == 100)
+        // Documentation TEST-NET-3 203.0.113.0/24
+        || (o[0] == 203 && o[1] == 0 && o[2] == 113)
         // Reserved 240.0.0.0/4
         || o[0] >= 240
 }
@@ -294,6 +305,18 @@ fn is_non_public_v6(v6: Ipv6Addr) -> bool {
         || (seg[0] & 0xffc0) == 0xfec0
         // ULA fc00::/7
         || (seg[0] & 0xfe00) == 0xfc00
+        // 6to4 2002::/16 (can embed arbitrary IPv4)
+        || seg[0] == 0x2002
+        // Teredo 2001:0000::/32
+        || (seg[0] == 0x2001 && seg[1] == 0x0000)
+        // Documentation 2001:db8::/32
+        || (seg[0] == 0x2001 && seg[1] == 0x0db8)
+        // Benchmarking 2001:0002::/48
+        || (seg[0] == 0x2001 && seg[1] == 0x0002 && seg[2] == 0x0000)
+        // Discard-only 0100::/64
+        || (seg[0] == 0x0100 && seg[1] == 0 && seg[2] == 0 && seg[3] == 0)
+        // Local-use NAT64 64:ff9b:1::/48
+        || (seg[0] == 0x0064 && seg[1] == 0xff9b && seg[2] == 0x0001)
 }
 
 #[cfg(test)]
@@ -345,5 +368,118 @@ mod tests {
             .check_ip("svc.internal.example", "192.168.1.5".parse().unwrap())
             .is_ok());
         assert!(v.check_ip("db.local", "10.1.5.5".parse().unwrap()).is_ok());
+    }
+
+    #[test]
+    fn blocks_hardened_v4_and_v6_special_ranges() {
+        let v = SsrfValidator::new(false, &[]);
+        for ip in [
+            "192.0.2.1",
+            "198.51.100.42",
+            "203.0.113.99",
+            "2002:7f00:1::",
+            "2001:0000:4136:e378:8000:63bf:3fff:fdd2",
+            "2001:db8::1",
+            "2001:2::1",
+            "100::1",
+            "64:ff9b:1::1",
+        ] {
+            assert!(
+                v.check_ip("test.example", ip.parse().unwrap()).is_err(),
+                "expected {ip} to be blocked"
+            );
+        }
+    }
+}
+
+#[cfg(kani)]
+mod kani_proofs {
+    use super::*;
+
+    #[kani::proof]
+    fn proof_ssrf_metadata_always_blocked_v4() {
+        let allow_private: bool = kani::any();
+        let allowlisted: bool = kani::any();
+        let meta_ips = [
+            Ipv4Addr::new(169, 254, 169, 254),
+            Ipv4Addr::new(169, 254, 170, 2),
+            Ipv4Addr::new(100, 100, 100, 200),
+        ];
+        for v4 in meta_ips {
+            assert!(!check_ip_policy(IpAddr::V4(v4), allow_private, allowlisted));
+        }
+    }
+
+    #[kani::proof]
+    fn proof_ssrf_metadata_always_blocked_v6_variants() {
+        let allow_private: bool = kani::any();
+        let allowlisted: bool = kani::any();
+        let variants = [
+            Ipv6Addr::new(0xfd00, 0x0ec2, 0, 0, 0, 0, 0, 0x0254),
+            Ipv6Addr::new(0, 0, 0, 0, 0, 0xffff, 0xa9fe, 0xa9fe),
+            Ipv6Addr::new(0, 0, 0, 0, 0, 0, 0xa9fe, 0xa9fe),
+            Ipv6Addr::new(0x0064, 0xff9b, 0, 0, 0, 0, 0xa9fe, 0xa9fe),
+        ];
+        for v6 in variants {
+            assert!(!check_ip_policy(IpAddr::V6(v6), allow_private, allowlisted));
+        }
+    }
+
+    #[kani::proof]
+    fn proof_ssrf_all_v4_private_and_metadata_blocked() {
+        let o: [u8; 4] = kani::any();
+        let v4 = Ipv4Addr::from(o);
+        let allowed = check_ip_policy(IpAddr::V4(v4), false, false);
+
+        if o == [169, 254, 169, 254] || o == [169, 254, 170, 2] || o == [100, 100, 100, 200] {
+            assert!(!allowed);
+        }
+        if o[0] == 0
+            || o[0] == 10
+            || o[0] == 127
+            || (o[0] == 100 && (o[1] & 0b1100_0000) == 64)
+            || (o[0] == 169 && o[1] == 254)
+            || (o[0] == 172 && (16..=31).contains(&o[1]))
+            || (o[0] == 192 && o[1] == 168)
+            || (o[0] == 192 && o[1] == 0 && (o[2] == 0 || o[2] == 2))
+            || (o[0] == 198 && (o[1] == 18 || o[1] == 19))
+            || (o[0] == 198 && o[1] == 51 && o[2] == 100)
+            || (o[0] == 203 && o[1] == 0 && o[2] == 113)
+            || o[0] >= 224
+        {
+            assert!(!allowed);
+        }
+    }
+
+    #[kani::proof]
+    fn proof_ssrf_all_v6_internal_and_mapped_blocked() {
+        let seg: [u16; 8] = kani::any();
+        let v6 = Ipv6Addr::from(seg);
+        let allowed = check_ip_policy(IpAddr::V6(v6), false, false);
+
+        if seg == [0xfd00, 0x0ec2, 0, 0, 0, 0, 0, 0x0254]
+            || seg == [0, 0, 0, 0, 0, 0, 0, 0]
+            || seg == [0, 0, 0, 0, 0, 0, 0, 1]
+            || (seg[0] & 0xff00) == 0xff00
+            || (seg[0] & 0xffc0) == 0xfe80
+            || (seg[0] & 0xffc0) == 0xfec0
+            || (seg[0] & 0xfe00) == 0xfc00
+            || seg[0] == 0x2002
+            || (seg[0] == 0x2001 && seg[1] == 0x0000)
+            || (seg[0] == 0x2001 && seg[1] == 0x0db8)
+            || (seg[0] == 0x2001 && seg[1] == 0x0002 && seg[2] == 0x0000)
+            || (seg[0] == 0x0100 && seg[1] == 0 && seg[2] == 0 && seg[3] == 0)
+            || (seg[0] == 0x0064 && seg[1] == 0xff9b && seg[2] == 0x0001)
+        {
+            assert!(!allowed);
+        }
+        // Embedded metadata IPv4 in IPv4-mapped, IPv4-compatible, or NAT64
+        if (seg[6] == 0xa9fe && seg[7] == 0xa9fe)
+            && ((seg[0..6] == [0, 0, 0, 0, 0, 0xffff])
+                || (seg[0..6] == [0, 0, 0, 0, 0, 0])
+                || (seg[0] == 0x0064 && seg[1] == 0xff9b && seg[2..6] == [0, 0, 0, 0]))
+        {
+            assert!(!allowed);
+        }
     }
 }

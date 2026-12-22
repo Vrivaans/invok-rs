@@ -16,22 +16,13 @@ pub struct TokenScope {
 
 impl TokenScope {
     pub fn allows_api_tool(&self, tool_code: &str, http_method: Option<&str>) -> bool {
-        if self.admin {
-            return true;
-        }
-        if self.read_only {
-            let is_get = http_method
-                .and_then(HttpMethod::from_db)
-                .map(|m| m == HttpMethod::Get)
-                .unwrap_or(false);
-            if !is_get {
-                return false;
-            }
-        }
-        if !self.allowed_tool_codes.is_empty() {
-            return self.allowed_tool_codes.contains(tool_code);
-        }
-        true
+        crate::security_policy::allows_api_tool_decision(
+            self.admin,
+            self.read_only,
+            http_method.and_then(HttpMethod::from_db),
+            !self.allowed_tool_codes.is_empty(),
+            self.allowed_tool_codes.contains(tool_code),
+        )
     }
 
     pub fn allows_system_tool(&self, _tool_code: &str) -> bool {

@@ -36,4 +36,8 @@ dotenvy = "0.15"
 
 [dev-dependencies]
 http-body-util = "0.1"
+proptest = "1"
 wiremock = "0.6"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }

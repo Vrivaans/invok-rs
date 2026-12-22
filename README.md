@@ -286,9 +286,16 @@ Run inside `invok-rs/`:
 ```bash
 cargo fmt --check
 cargo clippy --all-targets -- -D warnings
-cargo test
+cargo test          # unit tests + proptest property-based tests
+cargo kani          # formal verification proofs (security_policy + ssrf)
 cargo build --release
 ```
+
+### Formal Verification & Property Testing
+
+- **Kani (`#[kani::proof]`)**: Exhaustively proves the pure Zero-Trust security core across all symbolic inputs in [`src/security_policy.rs`](src/security_policy.rs) (route/credential isolation, token scopes, fail-closed `invok_import_recipe`, overflow-safe quota checks) and [`src/util/ssrf.rs`](src/util/ssrf.rs) (all IPv4/IPv6 private, special-use, mapped/NAT64, and metadata addresses). Install once via `cargo install --locked kani-verifier && cargo kani setup`.
+- **Proptest (`tests/property_tests.rs`)**: Fuzzes template JSON escaping, TOON serialization, `<UntrustedExternalContent>` tag breakout resistance, SSRF IP/hostname checks, AES-256-GCM round-trips, and the pure-Rust YAML parser.
+- **CI**: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `rust-ci` and `kani-formal-verification` on pushes and PRs.
 
 *(In air-gapped or proxy-restricted environments where crates.io TLS is unavailable, append `--offline` to `cargo clippy`, `cargo test`, and `cargo build`.)*
 

@@ -58,7 +58,11 @@ impl QuotaService {
 
         match plan {
             PlanType::Test => {
-                if count + additional > self.config.quota_test_max_providers {
+                if !crate::security_policy::check_quota_within_limit(
+                    count,
+                    additional,
+                    self.config.quota_test_max_providers,
+                ) {
                     return Err(AppError::QuotaExceeded(format!(
                         "48h Sandbox is limited to {} API Providers (1 preloaded + 1 custom). Register an account on this Invok instance to remove sandbox limits.",
                         self.config.quota_test_max_providers
@@ -66,9 +70,11 @@ impl QuotaService {
                 }
             }
             PlanType::Free => {
-                if self.config.quota_free_max_providers > 0
-                    && count + additional > self.config.quota_free_max_providers
-                {
+                if !crate::security_policy::check_quota_within_limit(
+                    count,
+                    additional,
+                    self.config.quota_free_max_providers,
+                ) {
                     return Err(AppError::QuotaExceeded(format!(
                         "Instance limit reached ({} API Providers). Increase INVOK_QUOTA_FREE_MAX_PROVIDERS in server configuration.",
                         self.config.quota_free_max_providers
@@ -93,7 +99,11 @@ impl QuotaService {
 
         match plan {
             PlanType::Test => {
-                if count + additional > self.config.quota_test_max_tools {
+                if !crate::security_policy::check_quota_within_limit(
+                    count,
+                    additional,
+                    self.config.quota_test_max_tools,
+                ) {
                     return Err(AppError::QuotaExceeded(format!(
                         "48h Sandbox is limited to {} API Tools. Register an account on this Invok instance to remove sandbox limits.",
                         self.config.quota_test_max_tools
@@ -101,9 +111,11 @@ impl QuotaService {
                 }
             }
             PlanType::Free => {
-                if self.config.quota_free_max_tools > 0
-                    && count + additional > self.config.quota_free_max_tools
-                {
+                if !crate::security_policy::check_quota_within_limit(
+                    count,
+                    additional,
+                    self.config.quota_free_max_tools,
+                ) {
                     return Err(AppError::QuotaExceeded(format!(
                         "Instance limit reached ({} API Tools). Increase INVOK_QUOTA_FREE_MAX_TOOLS in server configuration.",
                         self.config.quota_free_max_tools
