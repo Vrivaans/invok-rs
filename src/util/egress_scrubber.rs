@@ -8,7 +8,7 @@ static JWT_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"eyJ[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+\.[a-zA-Z0-9_-]+").unwrap());
 
 static PEM_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(?s)-----BEGIN (RSA|OPENSSH|DSA|EC|PGP) PRIVATE KEY-----.*?-----END (?:RSA|OPENSSH|DSA|EC|PGP) PRIVATE KEY-----").unwrap()
+    Regex::new(r"(?s)-----BEGIN (?:(?:RSA|OPENSSH|DSA|EC|PGP|ENCRYPTED) )?PRIVATE KEY-----.*?-----END (?:(?:RSA|OPENSSH|DSA|EC|PGP|ENCRYPTED) )?PRIVATE KEY-----").unwrap()
 });
 
 static GENERIC_KEY_RE: LazyLock<Regex> = LazyLock::new(|| {
@@ -60,7 +60,14 @@ mod tests {
 
     #[test]
     fn scrubs_pem_key() {
-        let pem = "-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----";
-        assert_eq!(scrub_string(pem), REDACTED);
+        let rsa_pem = "-----BEGIN RSA PRIVATE KEY-----\nabc\n-----END RSA PRIVATE KEY-----";
+        assert_eq!(scrub_string(rsa_pem), REDACTED);
+
+        let pkcs8_pem = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADAN\n-----END PRIVATE KEY-----";
+        assert_eq!(scrub_string(pkcs8_pem), REDACTED);
+
+        let enc_pem =
+            "-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIFHDBOBgkq\n-----END ENCRYPTED PRIVATE KEY-----";
+        assert_eq!(scrub_string(enc_pem), REDACTED);
     }
 }

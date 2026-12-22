@@ -294,7 +294,7 @@ cargo build --release
 ### Formal Verification & Property Testing
 
 - **Kani (`#[kani::proof]`)**: Exhaustively proves the pure Zero-Trust security core across all symbolic inputs in [`src/security_policy.rs`](src/security_policy.rs) (route/credential isolation, token scopes, fail-closed `invok_import_recipe`, overflow-safe quota checks) and [`src/util/ssrf.rs`](src/util/ssrf.rs) (all IPv4/IPv6 private, special-use, mapped/NAT64, and metadata addresses). Install once via `cargo install --locked kani-verifier && cargo kani setup`.
-- **Proptest (`tests/property_tests.rs`)**: Fuzzes template JSON escaping, TOON serialization, `<UntrustedExternalContent>` tag breakout resistance, SSRF IP/hostname checks, AES-256-GCM round-trips, and the pure-Rust YAML parser.
+- **Proptest (`tests/property_tests.rs`)**: Fuzzes template JSON escaping, TOON serialization, `<UntrustedExternalContent>` tag breakout resistance, SSRF IP/hostname checks, AES-256-GCM round-trips, the pure-Rust YAML parser, egress secret scrubbing (JWT/PEM/PKCS#8/generic tokens), log obfuscation, CSRF origin normalization, client IP anti-spoofing, OpenAPI parsing & `slugify`, RFC 4180 CSV round-trips, PKWARE ZIP/CRC32 archives, and MCP/n8n exporter sanitizers.
 - **CI**: [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `rust-ci` and `kani-formal-verification` on pushes and PRs.
 
 *(In air-gapped or proxy-restricted environments where crates.io TLS is unavailable, append `--offline` to `cargo clippy`, `cargo test`, and `cargo build`.)*

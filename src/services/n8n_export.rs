@@ -443,7 +443,8 @@ pub fn sanitize_node_name(raw: &str) -> String {
     if trimmed.is_empty() {
         return "Unnamed Node".to_string();
     }
-    trimmed.chars().take(60).collect()
+    let truncated: String = trimmed.chars().take(60).collect();
+    truncated.trim_end().to_string()
 }
 
 #[cfg(test)]
